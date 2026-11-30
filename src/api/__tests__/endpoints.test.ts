@@ -75,6 +75,31 @@ describe('ENDPOINTS.LISTS', () => {
     });
 });
 
+describe('ENDPOINTS.USERS.MANAGED (C6)', () => {
+    it('exposes the managed-users picker path', () => {
+        expect(ENDPOINTS.USERS.MANAGED).toBe(`${API_VERSION_PREFIX}/users/managed`);
+    });
+});
+
+describe('ENDPOINTS.ADMIN_USERS timeline and test-clock (C7, C11)', () => {
+    it('builds the timeline and test-clock routes', () => {
+        expect(ENDPOINTS.ADMIN_USERS.TIMELINE(12)).toBe(
+            `${API_VERSION_PREFIX}/admin/users/12/timeline`,
+        );
+        expect(ENDPOINTS.ADMIN_USERS.TEST_CLOCK(12)).toBe(
+            `${API_VERSION_PREFIX}/admin/users/12/test-clock`,
+        );
+    });
+});
+
+describe('ENDPOINTS.ADMIN_SCHEDULED_JOBS resolve-delivery (C18)', () => {
+    it('builds the resolve-delivery route', () => {
+        expect(ENDPOINTS.ADMIN_SCHEDULED_JOBS.RESOLVE_DELIVERY(44)).toBe(
+            `${API_VERSION_PREFIX}/admin/scheduled-jobs/44/resolve-delivery`,
+        );
+    });
+});
+
 describe('ENDPOINTS.ADMIN_DATA_HISTORY', () => {
     it('builds the data-browser history routes under admin.data', () => {
         expect(ENDPOINTS.ADMIN_DATA_HISTORY.HISTORY('news', 9)).toBe(
