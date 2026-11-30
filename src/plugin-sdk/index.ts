@@ -120,7 +120,12 @@ export type {
     TMobileHostPermission,
     TMobileHostPermissionState,
 } from './host-services';
-export { setMobileHostServices, getMobileHostServices } from './host-services';
+export {
+    setMobileHostServices,
+    getMobileHostServices,
+    PLUGIN_UPLOAD_MAX_BYTES,
+    PLUGIN_STORAGE_MAX_BYTES,
+} from './host-services';
 
 // Text helpers for native mobile plugin text (C30). One implementation: the
 // same functions core renderers use; not copied.

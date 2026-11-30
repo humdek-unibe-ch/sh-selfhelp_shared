@@ -240,6 +240,14 @@ describe('renderer 0.4.0 optional host services (C27 to C29)', () => {
     });
 });
 
+describe('host service limits a plugin can read', () => {
+    it('exports the upload and device storage limits the app enforces (C27, C29)', async () => {
+        const sdk = await import('../index');
+        expect(sdk.PLUGIN_UPLOAD_MAX_BYTES).toBe(25 * 1024 * 1024);
+        expect(sdk.PLUGIN_STORAGE_MAX_BYTES).toBe(256 * 1024);
+    });
+});
+
 describe('mobile renderer compatibility at the bumped version', () => {
     it('advertises 0.4.0 and gates plugin compatibility.mobile ranges against it', () => {
         expect(MOBILE_RENDERER_VERSION).toBe('0.4.0');

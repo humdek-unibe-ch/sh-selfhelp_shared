@@ -116,6 +116,20 @@ export interface IMobileHostUploadRequest {
     query?: Record<string, string | number | boolean>;
 }
 
+/**
+ * The most a host sends in one {@link IMobileHostServices.upload} request,
+ * files and text parts together (C27): 25 MB. A plugin refuses a larger file
+ * before reading it into memory; the host answers `file_too_large`.
+ */
+export const PLUGIN_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The most one plugin keeps in {@link IMobileHostServices.getPluginStorage}
+ * per server and user (C29): 256 KB. A write over it rejects with
+ * `plugin_storage_full`.
+ */
+export const PLUGIN_STORAGE_MAX_BYTES = 256 * 1024;
+
 /** What a plugin may ask the host to request from the system (C28). */
 export type TMobileHostPermission = 'microphone' | 'camera';
 
