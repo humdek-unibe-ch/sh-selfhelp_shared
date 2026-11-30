@@ -21,8 +21,13 @@ SPDX-License-Identifier: MPL-2.0
  * services `upload`, `requestPermission` / `openAppSettings` and
  * `getPluginStorage`, and the `parseInlineRich` / `stripHtmlToText` /
  * `IInlineNode` exports (the mobile renderer axis is `0.4.0`).
+ *
+ * `0.3.0` adds backend data doors for a plugin's own data: records without an
+ * owner (a visitor's) and taking them over, deleting a record, column labels,
+ * the plugin's tables (C31) and the files of their records (C32). Additive: a
+ * plugin declaring `0.2.0` keeps installing.
  */
-export const PLUGIN_API_VERSION = '0.2.0' as const;
+export const PLUGIN_API_VERSION = '0.3.0' as const;
 
 /**
  * Mobile renderer contract version. This is the SECOND, mobile-only

@@ -10,6 +10,16 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## Unreleased
+
+Minor: plugin data doors (backend). `PLUGIN_API_VERSION` becomes `0.3.0`.
+Additive: a plugin declaring `0.2.0` keeps installing.
+
+- **Changed** `PLUGIN_API_VERSION` to `0.3.0` for the backend data doors:
+  `saveWithoutOwner`, `deleteRecord`, column labels and taking over a visitor's
+  record on `PluginRecordWriterInterface`, `PluginDataTableInterface` (C31) and
+  `PluginRecordFilesInterface` (C32). No TypeScript surface changes.
+
 ## v1.31.0
 
 Minor: plugin host hooks contracts for resource tags, sync map, manifest
