@@ -377,6 +377,132 @@ const RESPONSE_SCHEMA_MAPPING = [
         label: 'admin data record restore (IAdminDataRecordRestoreResponse)',
         requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
     },
+    // -- December revision rework (C5–C7, C9–C19) --------------------------------
+    {
+        schemaFile: 'responses/frontend/users_managed.json',
+        sourceFile: 'src/types/api/managed-users.ts',
+        label: 'managed users data (IManagedUsersData, C6)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/frontend/users_managed.json',
+        sourceFile: 'src/types/api/managed-users.ts',
+        label: 'managed user item (IManagedUserItem, C6)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'properties', 'items', 'items', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/user_timeline.json',
+        sourceFile: 'src/types/api/timeline.ts',
+        label: 'user timeline data (IUserTimelineData, C7)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/user_timeline.json',
+        sourceFile: 'src/types/api/timeline.ts',
+        label: 'timeline subject (ITimelineSubject, C7/C11)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'properties', 'subject', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/user_timeline.json',
+        sourceFile: 'src/types/api/timeline.ts',
+        label: 'timeline event (ITimelineEvent, C7)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'properties', 'events', 'items', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/users/user_timeline.json',
+        sourceFile: 'src/types/api/timeline.ts',
+        label: 'timeline actor (ITimelineActor, C7)',
+        requiredPath: [
+            'allOf', 1, 'properties', 'data', 'properties', 'events', 'items', 'properties', 'actor', 'required',
+        ],
+    },
+    {
+        schemaFile: 'responses/admin/revision_history.json',
+        sourceFile: 'src/types/api/revisions.ts',
+        label: 'admin revision history (IRevisionHistoryData, C2)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/revision_history.json',
+        sourceFile: 'src/types/api/revisions.ts',
+        label: 'revision history item (IRevisionHistoryItem, C2)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'properties', 'items', 'items', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/actions/action.json',
+        sourceFile: 'src/types/api/actions.ts',
+        label: 'action detail (IAction, C5)',
+        requiredPath: ['required'],
+    },
+    {
+        // The list is `{ actions, pagination }`; `IActionsListResponse` once typed it as an array of actions.
+        schemaFile: 'responses/admin/actions/actions.json',
+        sourceFile: 'src/types/api/actions.ts',
+        label: 'actions list (IActionsList, C5)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/actions/actions.json',
+        sourceFile: 'src/types/api/actions.ts',
+        label: 'actions list paging (IActionsPagination)',
+        requiredPath: ['properties', 'pagination', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/actions/trigger_outcome.json',
+        sourceFile: 'src/types/api/actions.ts',
+        label: 'trigger outcome (ITriggerOutcome, C5)',
+        requiredPath: ['required'],
+    },
+    {
+        // The dry-run answer wraps the outcome: `data` is `{ outcome }`, not the outcome itself.
+        // `IActionDryRunResponse` once typed `data` as the outcome; the row keeps that from coming back.
+        schemaFile: 'responses/admin/actions/action_dry_run_envelope.json',
+        sourceFile: 'src/types/api/actions.ts',
+        label: 'action dry run data (IActionDryRunResponse, C5)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/scheduled_jobs/scheduled_job_item.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'scheduled job list item (IScheduledJobListItem, C5/C18)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/scheduled_jobs/scheduled_job.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'scheduled job detail (IScheduledJobDetail, C5/C18)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/scheduled_jobs/delivery_resolved.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'delivery resolved (IDeliveryResolvedData, C18)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/attention/_attention_item.json',
+        sourceFile: 'src/types/api/attention.ts',
+        label: 'attention item (IAttentionItem, C13)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'responses/admin/attention/attention_list.json',
+        sourceFile: 'src/types/api/attention.ts',
+        label: 'attention list (IAttentionListData, C13)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/data/record_exclusion.json',
+        sourceFile: 'src/types/api/revisions.ts',
+        label: 'record exclusion (IRecordExclusionData, C12)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
+    {
+        schemaFile: 'responses/admin/restored.json',
+        sourceFile: 'src/types/api/revisions.ts',
+        label: 'admin restored (IAdminRestoredData, C3)',
+        requiredPath: ['allOf', 1, 'properties', 'data', 'required'],
+    },
 ];
 
 /**
@@ -468,6 +594,24 @@ const REQUEST_SCHEMA_MAPPING = [
         schemaFile: 'requests/admin/data/record_restore.json',
         sourceFile: 'src/types/api/form-lists.ts',
         label: 'admin data record restore request (IAdminDataRecordRestoreRequest)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/resolve_delivery.json',
+        sourceFile: 'src/types/api/scheduled-jobs.ts',
+        label: 'resolve delivery request (IResolveDeliveryRequest, C18)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/resolve_attention.json',
+        sourceFile: 'src/types/api/attention.ts',
+        label: 'resolve attention request (IResolveAttentionRequest, C13)',
+        requiredPath: ['required'],
+    },
+    {
+        schemaFile: 'requests/admin/exclude_data_record.json',
+        sourceFile: 'src/types/api/revisions.ts',
+        label: 'exclude data record request (IExcludeDataRecordRequest, C12)',
         requiredPath: ['required'],
     },
 ];
