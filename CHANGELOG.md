@@ -23,10 +23,20 @@ stays `0.3.0` (v1.32.0); additive.
   (256 KB, C29) to `plugin-sdk`, the limits the app enforces, so a plugin
   refuses a large file before reading it instead of copying the number (F437).
   The app can import them instead of defining its own.
-- **Added** `IPluginStylePage.locale`: the code of the page's language
-  (`de-CH`, null while unknown), so a web plugin style shows its own texts in
-  the page's language (the SurveyJS survey). Mobile plugin styles already get
-  it as `values.language`. The web host must fill it.
+- **Added** to `IPluginStylePage`: `locale` (the page's language code, `de-CH`,
+  null while unknown) and `colorScheme` (`light` | `dark`, `TPluginColorScheme`),
+  so a plugin shows its own texts in the page's language and follows light or
+  dark mode where the host theme does not reach (a WebView).
+- **Added** `IMobilePluginStyleProps` (`section`, `values`, `page`): the mobile
+  host now passes the same typed `page` to plugin styles as the web host, so a
+  plugin reads the page, language and light/dark mode the same way on both
+  platforms instead of untyped `values` keys.
+- **Added** `IMobileHostServices.ui` (optional, C35): the app's own UI
+  adapters (`IMobileUiAdapters`: `MobileButton`, `MobileText`, `MobileCard`, ...)
+  on HeroUI Native in the app's light and dark mode, so a mobile plugin draws
+  its native chrome (error box, button, notice) like the rest of the app instead
+  of with hard-coded colours. The adapter types are exported from `plugin-sdk`.
+  A plugin feature-detects `host.ui` and keeps a plain fallback for an older app.
 
 ## v1.32.0
 

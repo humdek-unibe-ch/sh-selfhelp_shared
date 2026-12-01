@@ -87,6 +87,8 @@ export type {
     IPluginFieldRendererProps,
     IPluginPageModal,
     IPluginStylePage,
+    IMobilePluginStyleProps,
+    TPluginColorScheme,
     IPluginStyleProps,
     IAdminPageDefinition,
     IMenuItemDefinition,
@@ -134,6 +136,24 @@ export {
     getWebHostServices,
 } from './host-services';
 export { PLUGIN_UPLOAD_MAX_BYTES, PLUGIN_STORAGE_MAX_BYTES } from './host-services';
+
+// The app's UI components a plugin gets as `host.ui` (C35), typed here so a
+// plugin never imports outside the SDK.
+export type {
+    IMobileUiAdapters,
+    IMobileAdapterBaseProps,
+    IMobileButtonProps,
+    IMobileTextProps,
+    IMobileContainerProps,
+    IMobileCardProps,
+    IMobileInputProps,
+    IMobileTextareaProps,
+    IMobileSwitchProps,
+    IMobileCheckboxProps,
+    IMobileSelectProps,
+    IMobileSelectOption,
+    IMobileModalProps,
+} from '../types/mobile-adapters';
 
 // Text helpers for native mobile plugin text (C30). One implementation: the
 // same functions core renderers use; not copied.

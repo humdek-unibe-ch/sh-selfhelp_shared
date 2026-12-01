@@ -38,6 +38,7 @@ import {
     setMobileHostServices,
     setWebHostServices,
 } from '../host-services';
+import type { IMobileUiAdapters } from '../index';
 import { MOBILE_RENDERER_VERSION, isMobileRendererCompatible } from '../version';
 
 afterEach(() => {
@@ -317,5 +318,40 @@ describe('users.searchManaged on web and mobile host bridges (C6, P5-A2)', () =>
         });
         expect(getMobileHostServices()?.users).toBeUndefined();
         expect(getWebHostServices()).toBeNull();
+    });
+});
+
+describe('app UI adapters for plugins (C35)', () => {
+    const stub = (): null => null;
+    const ui: IMobileUiAdapters = {
+        MobileButton: stub,
+        MobileText: stub,
+        MobileContainer: stub,
+        MobileCard: stub,
+        MobileInput: stub,
+        MobileTextarea: stub,
+        MobileSwitch: stub,
+        MobileCheckbox: stub,
+        MobileSelect: stub,
+        MobileModal: stub,
+    };
+    const base: IMobileHostServices = {
+        apiBaseUrl: () => 'https://cms.example.com',
+        getAccessToken: () => null,
+        request: () => Promise.resolve({ ok: true, status: 200, data: null }),
+    };
+
+    it('hands a plugin the app adapters through the host so it can draw native chrome in the app look', () => {
+        setMobileHostServices({ ...base, ui });
+        const host = getMobileHostServices();
+        expect(host?.ui).toBe(ui);
+        expect(host?.ui?.MobileButton).toBe(ui.MobileButton);
+        expect(host?.ui?.MobileCard).toBe(ui.MobileCard);
+        expect(host?.ui?.MobileText).toBe(ui.MobileText);
+    });
+
+    it('omits ui on an older host so a plugin must feature-detect it', () => {
+        setMobileHostServices(base);
+        expect(getMobileHostServices()?.ui).toBeUndefined();
     });
 });

@@ -31,6 +31,7 @@ import type {
     IManagedUsersData,
     IManagedUsersQuery,
 } from '../types/api/managed-users';
+import type { IMobileUiAdapters } from '../types/mobile-adapters';
 
 export type {
     IManagedUserItem,
@@ -267,6 +268,17 @@ export interface IMobileHostServices {
      * Optional: feature-detect (`if (host.users?.searchManaged)`).
      */
     users?: IHostUsersServices;
+    /**
+     * The app's own UI components (HeroUI Native, light and dark mode), the
+     * same ones core styles render with (renderer 0.4.0, C35). A plugin draws
+     * its native chrome (an error box, a button, text) with these instead of
+     * hard-coded colours, so it looks like the rest of the app. Not for
+     * WebView content.
+     *
+     * Optional: feature-detect (`if (host.ui)`) and keep a plain fallback for
+     * an older app.
+     */
+    ui?: IMobileUiAdapters;
 }
 
 /**
