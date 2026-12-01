@@ -21,7 +21,7 @@ Additive: a plugin declaring `0.2.0` keeps installing.
   `PluginRecordFilesInterface` (C32). No TypeScript surface changes.
 - **Added** `PLUGIN_UPLOAD_MAX_BYTES` (25 MB, C27) and `PLUGIN_STORAGE_MAX_BYTES`
   (256 KB, C29) to `plugin-sdk`, the limits the app enforces, so a plugin
-  refuses a large file before reading it instead of copying the number (F336).
+  refuses a large file before reading it instead of copying the number (F433).
   The app can import them instead of defining its own.
 
 ## v1.31.0
