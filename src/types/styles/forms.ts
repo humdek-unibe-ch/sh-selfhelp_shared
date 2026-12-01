@@ -67,6 +67,12 @@ export interface IFormStyle extends IStyleWithSpacing {
     buttons_order?: IContentField<string>;
     btn_save_color?: IContentField<string>;
     btn_cancel_color?: IContentField<string>;
+    /**
+     * When '1', a signed-in person who holds `form.on_behalf` and manages a
+     * participant may name them as `on_behalf_of_user_id` on write (contract C6).
+     * Default off.
+     */
+    allow_on_behalf?: IContentField<string>;
 }
 
 export interface IFormLogStyle extends IFormStyle {
@@ -668,6 +674,7 @@ export type TEntryFormListFormFields = Pick<
     | 'buttons_position'
     | 'buttons_order'
     | 'redirect_at_end'
+    | 'allow_on_behalf'
 >;
 
 /**

@@ -17,6 +17,14 @@ SPDX-License-Identifier: MPL-2.0
 import type { TStyle } from '../styles/unknown';
 import type { IBaseApiResponse } from './envelope';
 import type { IFormEffectiveContext } from './forms';
+import type {
+    TDataRevisionOperation,
+    TDataRevisionSource,
+    TRevisionActorKind,
+} from './revisions';
+
+// TDataRevisionOperation / TDataRevisionSource / TRevisionActorKind live in
+// `./revisions` and are exported from the package root; keep using them here.
 
 // -- vocabulary ----------------------------------------------------------------
 
@@ -170,6 +178,8 @@ export interface IFormListRow extends IFormListRecordAccess {
      * `res:<type>:<id>@v<n>`). Null when unknown (older rows).
      */
     content_ref?: string | null;
+    /** Page version at submit (C15). Null when unknown. */
+    page_ref?: string | null;
     /** Exactly the configured columns, by field. */
     values: Record<string, TFormListCellValue>;
     /**
@@ -192,6 +202,8 @@ export interface IFormListSelected extends IFormListRecordAccess {
      * `res:<type>:<id>@v<n>`). Null when unknown (older rows).
      */
     content_ref?: string | null;
+    /** Page version at submit (C15). Null when unknown. */
+    page_ref?: string | null;
     values: Record<string, TFormListCellValue>;
     /** The prefill the inline form receives on a page load; null when the caller cannot edit the record. */
     form_values: Record<string, unknown> | unknown[] | null;
@@ -278,9 +290,6 @@ export type IFormListQuickActionResponse = IBaseApiResponse<IFormListQuickAction
 
 // -- history -------------------------------------------------------------------------
 
-export type TDataRevisionOperation = 'create' | 'update' | 'delete' | 'restore' | 'baseline';
-export type TDataRevisionSource = 'form' | 'admin' | 'quick_action' | 'job' | 'import' | 'system' | 'plugin';
-
 export interface IFormListActor {
     id: number;
     name: string | null;
@@ -293,8 +302,12 @@ export interface IFormListRevision {
     created_at: string;
     operation: TDataRevisionOperation;
     source: TDataRevisionSource;
+    /** Who wrote it (C2); independent of CMS impersonation. */
+    actor_kind?: TRevisionActorKind;
     actor: IFormListActor | null;
     impersonated_by: IFormListActor | null;
+    /** Scheduled job that wrote this revision, when the door is `job`. */
+    job_id?: number | null;
     restored_from_version: number | null;
     /** The number of fields the revision changed. */
     changed_fields: number;
@@ -304,6 +317,13 @@ export interface IFormListRevision {
      * `res:<type>:<id>@v<n>`). Null when unknown (older revisions).
      */
     content_ref?: string | null;
+    /**
+     * Page version at submit (`page:<id>@v<n>` or `@draft`), contract C15.
+     * Null when unknown (jobs, imports, admin edits, older revisions).
+     */
+    page_ref?: string | null;
+    /** Plugin draw seed stored on the revision (C14), when the write used one. */
+    random_seed?: string | null;
 }
 
 /** A file a revision held; `available` is false once the file was erased. */

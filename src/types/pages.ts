@@ -5,6 +5,7 @@ SPDX-License-Identifier: MPL-2.0
 import type { IContentField } from './styles/base';
 import type { TStyleName } from './styles/unknown';
 import type { ISyncBlock } from '../sync/types';
+import type { IPageBoundAsset, IPageBoundItem } from './api/revisions';
 
 /**
  * Comprehensive page type system, single source of truth for both apps.
@@ -21,6 +22,15 @@ export interface IBasePageSection {
     children: IBasePageSection[];
 }
 
+/**
+ * Plugin-resolved data on a section (added after the page cache). `seed` is
+ * the signed-in participant's draw seed for the bound item (C14).
+ */
+export interface IPageSectionPluginData {
+    seed?: string;
+    [key: string]: unknown;
+}
+
 export interface IPageSectionWithFields extends IBasePageSection {
     can_have_children: number | null;
     condition: string | null;
@@ -31,6 +41,19 @@ export interface IPageSectionWithFields extends IBasePageSection {
     section_data: unknown[];
     fields: Record<string, IContentField<unknown>>;
     children: IPageSectionWithFields[];
+    /** Present when an enabled plugin's style resolver ran for this section. */
+    plugin?: IPageSectionPluginData;
+    /** Set to `resolver_failed` when the plugin style resolver threw. */
+    plugin_error?: 'resolver_failed';
+}
+
+/**
+ * What a published page version bound at publish (C15): plugin items and
+ * assets, beside the page tree itself.
+ */
+export interface IPageVersionBindings {
+    bound_items: IPageBoundItem[];
+    bound_assets?: IPageBoundAsset[];
 }
 
 export interface IBasePageInfo {
