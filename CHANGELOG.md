@@ -12,10 +12,10 @@ This project follows semantic versioning.
 
 ## Unreleased
 
-Minor: plugin data doors (backend). `PLUGIN_API_VERSION` becomes `0.3.0`.
-Additive: a plugin declaring `0.2.0` keeps installing.
+Minor: plugin data doors (backend) and two SDK additions. `PLUGIN_API_VERSION`
+stays `0.3.0` (v1.32.0); additive.
 
-- **Changed** `PLUGIN_API_VERSION` to `0.3.0` for the backend data doors:
+- **Changed** plugin API `0.3.0` also covers the backend data doors:
   `saveWithoutOwner`, `deleteRecord`, column labels and taking over a visitor's
   record on `PluginRecordWriterInterface`, `PluginDataTableInterface` (C31) and
   `PluginRecordFilesInterface` (C32).
@@ -27,6 +27,39 @@ Additive: a plugin declaring `0.2.0` keeps installing.
   (`de-CH`, null while unknown), so a web plugin style shows its own texts in
   the page's language (the SurveyJS survey). Mobile plugin styles already get
   it as `values.language`. The web host must fill it.
+
+## v1.32.0
+
+Minor: December revision rework contracts for the web and mobile clients and
+the plugin SDK (task `2026-11-27-december-revision-rework`, Part 5). Additive.
+`PLUGIN_API_VERSION` becomes `0.3.0`.
+
+- **Changed** `PLUGIN_API_VERSION` `0.2.0` → `0.3.0`. A bare `pluginApiVersion`
+  is a minimum within the same major **including the patch** (F332 / F363),
+  matching the backend: host `0.3.0` accepts `0.3.0`, `0.2.0` and `0.2.9`, and
+  refuses `0.3.1`, `0.4.0` and `1.0.0`.
+- **Added** host bridges `users.searchManaged` on web (`IWebHostServices` +
+  `set/getWebHostServices`) and mobile (`IMobileHostServices.users`), with the
+  C6 managed-users shape (`items` of `{id, label}`, `total`, `page`,
+  `page_size`).
+- **Added** API types for actions, scheduled jobs, timeline, attention,
+  managed users, revision headers (`actor_kind`, `job_id`, `page_ref`,
+  `random_seed`), record exclusion, admin restore, and page version
+  `bound_items` / `bound_assets` (C2–C7, C9–C19).
+- **Added** `allow_on_behalf` on form styles and `on_behalf_of_user_id` on form
+  write requests (C6); `section.plugin.seed` on page sections (C14).
+- **Added** endpoint constants for managed users, timeline, test-clock,
+  actions, scheduled jobs, attention, exclude/include and table erase.
+- **Changed** schema-parity inventory to cover the December admin and
+  frontend contracts.
+- **Fixed** `IActionDryRunResponse` (fix round 1 of the same task): `data` is
+  `{ outcome: ITriggerOutcome }`, as `POST /admin/actions/{id}/dry-run` answers
+  (`action_dry_run_envelope.json`). It was typed as the outcome itself. The
+  schema-parity inventory has a row for the envelope, so `npm run check:schemas`
+  fails when the two drift apart again.
+- **Added** `IUserTimelineQuery`, the query string of
+  `GET /admin/users/{id}/timeline`, with the new `action_id` (only the job and
+  trigger events of one action; the cursor pages follow the filtered list).
 
 ## v1.31.0
 

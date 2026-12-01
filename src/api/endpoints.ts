@@ -63,6 +63,13 @@ export const ENDPOINTS = {
         DELETE: `${API_VERSION_PREFIX}/forms/delete`,
     },
     /**
+     * Participants the signed-in person manages (contract C6). Permission
+     * `form.on_behalf`. Used by the on-behalf picker and plugin host bridges.
+     */
+    USERS: {
+        MANAGED: `${API_VERSION_PREFIX}/users/managed`,
+    },
+    /**
      * `entry-form-list` / `data-view` lists. A list never has its own create,
      * update or delete route: writes go through {@link ENDPOINTS.FORMS}. The
      * first paint reads `list_state` from the page payload; these routes serve
@@ -113,6 +120,59 @@ export const ENDPOINTS = {
         LOCK: (pageId: number): string => `${API_VERSION_PREFIX}/admin/pages/${pageId}/lock`,
         TAKE_OVER: (pageId: number): string =>
             `${API_VERSION_PREFIX}/admin/pages/${pageId}/lock/take-over`,
+    },
+    /**
+     * Participant timeline and test-clock (contracts C7, C11). Route permission
+     * `admin.user.read` plus read on one of the user's groups.
+     */
+    ADMIN_USERS: {
+        TIMELINE: (userId: number): string =>
+            `${API_VERSION_PREFIX}/admin/users/${userId}/timeline`,
+        TEST_CLOCK: (userId: number): string =>
+            `${API_VERSION_PREFIX}/admin/users/${userId}/test-clock`,
+    },
+    /**
+     * Actions admin API (contracts C5, C9–C10, C16–C19).
+     */
+    ADMIN_ACTIONS: {
+        LIST: `${API_VERSION_PREFIX}/admin/actions`,
+        BY_ID: (actionId: number): string => `${API_VERSION_PREFIX}/admin/actions/${actionId}`,
+        PAUSE: (actionId: number): string => `${API_VERSION_PREFIX}/admin/actions/${actionId}/pause`,
+        RESUME: (actionId: number): string => `${API_VERSION_PREFIX}/admin/actions/${actionId}/resume`,
+        DRY_RUN: (actionId: number): string =>
+            `${API_VERSION_PREFIX}/admin/actions/${actionId}/dry-run`,
+        RESTORE: (actionId: number): string =>
+            `${API_VERSION_PREFIX}/admin/actions/${actionId}/restore`,
+        TRIGGER_LOGS: (actionId: number): string =>
+            `${API_VERSION_PREFIX}/admin/actions/${actionId}/trigger-logs`,
+    },
+    /**
+     * Scheduled jobs and delivery recovery (C5, C18).
+     */
+    ADMIN_SCHEDULED_JOBS: {
+        LIST: `${API_VERSION_PREFIX}/admin/scheduled-jobs`,
+        BY_ID: (jobId: number): string => `${API_VERSION_PREFIX}/admin/scheduled-jobs/${jobId}`,
+        RESOLVE_DELIVERY: (jobId: number): string =>
+            `${API_VERSION_PREFIX}/admin/scheduled-jobs/${jobId}/resolve-delivery`,
+    },
+    /**
+     * Needs-attention list (C13).
+     */
+    ADMIN_ATTENTION: {
+        LIST: `${API_VERSION_PREFIX}/admin/attention`,
+        RESOLVE: (itemId: number): string =>
+            `${API_VERSION_PREFIX}/admin/attention/${itemId}/resolve`,
+    },
+    /**
+     * Exclude / include a record from analysis, and erase a table (C4, C12).
+     */
+    ADMIN_DATA_RECORDS: {
+        EXCLUDE: (tableId: number, recordId: number): string =>
+            `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/records/${recordId}/exclude`,
+        INCLUDE: (tableId: number, recordId: number): string =>
+            `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/records/${recordId}/include`,
+        ERASE_TABLE: (tableId: number): string =>
+            `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/erase`,
     },
 } as const;
 

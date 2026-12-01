@@ -22,10 +22,14 @@ SPDX-License-Identifier: MPL-2.0
  * `getPluginStorage`, and the `parseInlineRich` / `stripHtmlToText` /
  * `IInlineNode` exports (the mobile renderer axis is `0.4.0`).
  *
- * `0.3.0` adds backend data doors for a plugin's own data: records without an
- * owner (a visitor's) and taking them over, deleting a record, column labels,
- * the plugin's tables (C31) and the files of their records (C32). Additive: a
- * plugin declaring `0.2.0` keeps installing.
+ * `0.3.0` (task `2026-11-27-december-revision-rework`): the plugin revision
+ * journal API, `PluginRandomSeedInterface`, `section.plugin.seed`, and host
+ * services `users.searchManaged` (web and mobile). A bare `pluginApiVersion`
+ * is a minimum within the same major **including the patch** (F332 / F363),
+ * matching the backend `PluginCompatibility::pluginApiSatisfied`.
+ * It also covers the backend data doors for a plugin's own data: records
+ * without an owner (a visitor's) and taking them over, deleting a record,
+ * column labels, the plugin's tables (C31) and the files of their records (C32).
  */
 export const PLUGIN_API_VERSION = '0.3.0' as const;
 
@@ -150,44 +154,94 @@ function compareSemverObj(a: ISemver, b: ISemver): number {
     return 0;
 }
 
+/** True when `version` is a bare `x.y.z` (not a range). */
+function isBarePluginApiVersion(version: string): boolean {
+    return /^\d+\.\d+\.\d+$/.test(version.trim());
+}
+
+/**
+ * Normalise a bare declaration to three parts (`0.2` → `0.2.0`) so a two-part
+ * floor still compares like the backend's full-version rule.
+ */
+function toFullBareSemver(version: string): string | null {
+    const trimmed = version.trim();
+    if (isBarePluginApiVersion(trimmed)) {
+        return trimmed;
+    }
+    const twoPart = /^(\d+)\.(\d+)$/.exec(trimmed);
+    if (twoPart) {
+        return `${twoPart[1]}.${twoPart[2]}.0`;
+    }
+    return null;
+}
+
 /**
  * Non-throwing version of {@see assertPluginApiVersion} — returns true
  * when the plugin's declared `pluginApiVersion` is compatible with the
  * host SDK. Used by the frontend `PluginRuntime` so an incompatible
  * plugin is skipped (and logged) instead of crashing the host shell.
+ *
+ * A bare version is a minimum within the same major, **including the patch**
+ * (decision R1-D2 / F332 / F363): host `0.3.0` accepts `0.3.0`, `0.2.0` and
+ * `0.2.9`, and refuses `0.3.1`, `0.4.0` and `1.0.0`. An explicit range
+ * (`^`, `~`, `>=`, `||`, ...) keeps its semver meaning.
  */
 export function isPluginApiCompatible(required: string, host: string = PLUGIN_API_VERSION): boolean {
-    const [reqMajor, reqMinor] = required.split('.').map((p) => Number(p));
-    const [hostMajor, hostMinor] = host.split('.').map((p) => Number(p));
-    if (Number.isNaN(reqMajor) || Number.isNaN(reqMinor) || Number.isNaN(hostMajor) || Number.isNaN(hostMinor)) {
+    const declared = required.trim();
+    if (declared === '') {
+        return true;
+    }
+    try {
+        const bareDeclared = toFullBareSemver(declared);
+        const bareHost = toFullBareSemver(host);
+        if (bareDeclared !== null && bareHost !== null) {
+            const req = parseSemver(bareDeclared);
+            const h = parseSemver(bareHost);
+            if (h.major !== req.major) {
+                return false;
+            }
+            return compareSemver(bareHost, bareDeclared) >= 0;
+        }
+        return satisfiesSemverRange(host.trim(), declared);
+    } catch {
         return false;
     }
-    if (hostMajor !== reqMajor) return false;
-    return hostMinor >= reqMinor;
 }
 
 /**
  * Throw if the plugin's required `pluginApiVersion` is not compatible
- * with this SDK's `PLUGIN_API_VERSION`. SDK promises:
- *   - same major required.
- *   - host minor >= plugin's required minor.
+ * with this SDK's `PLUGIN_API_VERSION`. Same rule as
+ * {@see isPluginApiCompatible}: bare = minimum within the major including
+ * the patch; ranges keep their semver meaning.
  */
 export function assertPluginApiVersion(required: string): void {
-    const [reqMajor, reqMinor] = required.split('.').map((p) => Number(p));
-    const [hostMajor, hostMinor] = PLUGIN_API_VERSION.split('.').map((p) => Number(p));
-    if (Number.isNaN(reqMajor) || Number.isNaN(reqMinor)) {
+    const declared = required.trim();
+    if (declared === '') {
         throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`);
     }
-    if (hostMajor !== reqMajor) {
-        throw new Error(
-            `[plugin-sdk] incompatible pluginApiVersion: plugin wants '${required}' but host is '${PLUGIN_API_VERSION}'.`,
-        );
+    if (isPluginApiCompatible(declared, PLUGIN_API_VERSION)) {
+        return;
     }
-    if (hostMinor < reqMinor) {
-        throw new Error(
-            `[plugin-sdk] host SDK too old for plugin: plugin wants '${required}', host is '${PLUGIN_API_VERSION}'.`,
-        );
+    const bare = toFullBareSemver(declared);
+    if (bare !== null) {
+        try {
+            const req = parseSemver(bare);
+            const host = parseSemver(PLUGIN_API_VERSION);
+            if (host.major !== req.major) {
+                throw new Error(
+                    `[plugin-sdk] incompatible pluginApiVersion: plugin wants '${required}' but host is '${PLUGIN_API_VERSION}'.`,
+                );
+            }
+        } catch (error) {
+            if (error instanceof Error && error.message.startsWith('[plugin-sdk] incompatible')) {
+                throw error;
+            }
+            throw new Error(`[plugin-sdk] invalid pluginApiVersion '${required}'.`);
+        }
     }
+    throw new Error(
+        `[plugin-sdk] host SDK too old for plugin: plugin wants '${required}', host is '${PLUGIN_API_VERSION}'.`,
+    );
 }
 
 /**

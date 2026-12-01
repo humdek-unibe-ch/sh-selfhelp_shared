@@ -30,15 +30,19 @@ import {
     type IMobileHostUploadFile,
     type IMobileHostUploadRequest,
     type IMobilePluginStorage,
+    type IWebHostServices,
     type TMobileHostPermission,
     type TMobileHostPermissionState,
     getMobileHostServices,
+    getWebHostServices,
     setMobileHostServices,
+    setWebHostServices,
 } from '../host-services';
 import { MOBILE_RENDERER_VERSION, isMobileRendererCompatible } from '../version';
 
 afterEach(() => {
     setMobileHostServices(null);
+    setWebHostServices(null);
 });
 
 describe('mobile host-services singleton', () => {
@@ -256,5 +260,62 @@ describe('mobile renderer compatibility at the bumped version', () => {
         expect(isMobileRendererCompatible('^0.4.0')).toBe(true);
         expect(isMobileRendererCompatible('^0.3.0')).toBe(false);
         expect(isMobileRendererCompatible('^0.1.0')).toBe(false);
+    });
+});
+
+describe('users.searchManaged on web and mobile host bridges (C6, P5-A2)', () => {
+    const sample = {
+        items: [{ id: 7, label: 'Ada Lovelace' }],
+        total: 1,
+        page: 1,
+        page_size: 20,
+    };
+
+    it('exposes searchManaged on the mobile bridge with the C6 shape', async () => {
+        const searchManaged = vi.fn(() => Promise.resolve(sample));
+        setMobileHostServices({
+            apiBaseUrl: () => 'https://cms.example.com',
+            getAccessToken: () => 'tok',
+            request: () => Promise.resolve({ ok: true, status: 200, data: null }),
+            users: { searchManaged },
+        });
+
+        const host = getMobileHostServices();
+        const result = await host!.users!.searchManaged({ search: 'Ada', page: 1, page_size: 20 });
+        expect(searchManaged).toHaveBeenCalledWith({ search: 'Ada', page: 1, page_size: 20 });
+        expect(result).toEqual(sample);
+        expect(result.items[0]).toEqual({ id: 7, label: 'Ada Lovelace' });
+        expect(Object.keys(result).sort()).toEqual(['items', 'page', 'page_size', 'total']);
+    });
+
+    it('exposes searchManaged on the web bridge with the same C6 shape', async () => {
+        const searchManaged = vi.fn(() => Promise.resolve(sample));
+        const web: IWebHostServices = { users: { searchManaged } };
+        setWebHostServices(web);
+
+        const host = getWebHostServices();
+        expect(host).toBe(web);
+        const result = await host!.users.searchManaged({
+            search: 'Ada',
+            group_ids: [3],
+            page_size: 50,
+        });
+        expect(searchManaged).toHaveBeenCalledWith({
+            search: 'Ada',
+            group_ids: [3],
+            page_size: 50,
+        });
+        expect(result.items[0].label).toBe('Ada Lovelace');
+        expect(result.page_size).toBe(20);
+    });
+
+    it('keeps users optional on mobile so an older host still type-checks', () => {
+        setMobileHostServices({
+            apiBaseUrl: () => 'https://cms.example.com',
+            getAccessToken: () => null,
+            request: () => Promise.resolve({ ok: true, status: 200, data: null }),
+        });
+        expect(getMobileHostServices()?.users).toBeUndefined();
+        expect(getWebHostServices()).toBeNull();
     });
 });

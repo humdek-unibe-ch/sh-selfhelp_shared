@@ -144,7 +144,8 @@ const COMPATIBILITY_KEYS: readonly string[] = ['selfhelp', 'php', 'node', 'react
 const OWNED_TABLE_PATTERN = /^[a-z][a-z0-9_]*$/;
 const OWNED_PREFIX_PATTERN = /^[a-z][a-z0-9_]*_$/;
 const PLUGIN_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
-const PLUGIN_API_VERSION_PATTERN = /^\d+\.\d+$/;
+/** Bare plugin API floor: `major.minor` or full `major.minor.patch` (F332). */
+const PLUGIN_API_VERSION_PATTERN = /^\d+\.\d+(\.\d+)?$/;
 
 /**
  * A single npm-style range token: optional operator + a partial-or-full
@@ -205,7 +206,9 @@ export function checkManifestValid(manifest: IPluginManifest): ICertificationChe
     if (!manifest.pluginApiVersion || typeof manifest.pluginApiVersion !== 'string') {
         errors.push('pluginApiVersion is required.');
     } else if (!PLUGIN_API_VERSION_PATTERN.test(manifest.pluginApiVersion)) {
-        errors.push(`pluginApiVersion '${manifest.pluginApiVersion}' must look like '<major>.<minor>'.`);
+        errors.push(
+            `pluginApiVersion '${manifest.pluginApiVersion}' must look like '<major>.<minor>' or '<major>.<minor>.<patch>'.`,
+        );
     }
 
     if (!manifest.compatibility || typeof manifest.compatibility !== 'object') {

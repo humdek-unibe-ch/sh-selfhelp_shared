@@ -39,6 +39,13 @@ export interface IFormSubmitRequest extends IFormEffectiveContext {
     page_id?: number;
     record_id?: number;
     form_data: Record<string, unknown>;
+    /**
+     * Participant this write is made for (contract C6). Accepted only when the
+     * form has `allow_on_behalf` on, the caller holds `form.on_behalf` and
+     * manages the participant; otherwise `403 user_not_managed`. Multipart
+     * sends it as text. `id_users` in the body stays refused with 400.
+     */
+    on_behalf_of_user_id?: number;
 }
 
 export interface IFormUpdateRequest extends IFormEffectiveContext {
@@ -63,6 +70,8 @@ export interface IFormUpdateRequest extends IFormEffectiveContext {
      * optional only so the refusal can carry its reason; the type does not.
      */
     expected_version: number;
+    /** See {@link IFormSubmitRequest.on_behalf_of_user_id}. */
+    on_behalf_of_user_id?: number;
 }
 
 export interface IFormDeleteRequest extends IFormEffectiveContext {
@@ -76,6 +85,8 @@ export interface IFormDeleteRequest extends IFormEffectiveContext {
      * or malformed, 409 `stale_version` when old).
      */
     expected_version: number;
+    /** See {@link IFormSubmitRequest.on_behalf_of_user_id}. */
+    on_behalf_of_user_id?: number;
 }
 
 /**
@@ -192,6 +203,8 @@ export interface IFormSubmitData extends IFormResultLegacyFields {
      * `res:<type>:<id>@v<n>`). Null when unknown.
      */
     content_ref?: string | null;
+    /** Page version at submit (C15). Null when unknown. */
+    page_ref?: string | null;
 }
 
 /**
@@ -211,6 +224,8 @@ export interface IFormUpdateData extends IFormResultLegacyFields {
      * `res:<type>:<id>@v<n>`). Null when unknown.
      */
     content_ref?: string | null;
+    /** Page version at submit (C15). Null when unknown. */
+    page_ref?: string | null;
 }
 
 /**

@@ -3,26 +3,55 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * Mobile host-services bridge (mobile renderer contract, `MOBILE_RENDERER_VERSION`).
+ * Host-services bridges for plugins (web and mobile).
  *
- * A plugin's mobile package renders its UI (commonly inside an isolated
- * WebView), but it MUST NOT own authenticated backend access. Instead the
- * native mobile host registers an `IMobileHostServices` implementation at
- * boot, and the plugin performs every protected API call through it. This
- * keeps the access token, the 401-refresh round-trip, session-expiry, the
- * API base URL, and client headers (`X-Client-Type: mobile`, locale) in the
- * host — never inside plugin/WebView code.
+ * A plugin's package renders its UI, but it MUST NOT own authenticated backend
+ * access. Instead the host registers an implementation at boot, and the plugin
+ * performs every protected API call through it. This keeps the access token,
+ * the 401-refresh round-trip, session-expiry, the API base URL, and client
+ * headers in the host — never inside plugin/WebView code.
  *
  * Design constraints:
  *   - Framework-agnostic: no `react` / `react-native` / `axios` imports here.
  *     The host wires its own HTTP client (e.g. the shared axios singleton)
  *     into `request`.
- *   - Singleton: the host calls {@link setMobileHostServices} once during
- *     boot; the plugin calls {@link getMobileHostServices} at runtime.
+ *   - Singleton: the host calls {@link setMobileHostServices} /
+ *     {@link setWebHostServices} once during boot; the plugin calls the matching
+ *     getter at runtime.
  *   - The token is intentionally NOT a required input to plugin calls. A
  *     plugin may read {@link IMobileHostServices.getAccessToken} only for
  *     non-sensitive bootstrapping; it must never implement its own refresh.
+ *
+ * Plugin API `0.3.0` adds {@link IHostUsersServices.searchManaged} on both
+ * bridges (contract C6): the on-behalf participant picker.
  */
+
+import type {
+    IManagedUserItem,
+    IManagedUsersData,
+    IManagedUsersQuery,
+} from '../types/api/managed-users';
+
+export type {
+    IManagedUserItem,
+    IManagedUsersData,
+    IManagedUsersQuery,
+    IManagedUsersQuery as IManagedUsersSearchParams,
+    IManagedUsersData as IManagedUsersResult,
+};
+
+/**
+ * Users helpers on both web and mobile host bridges (plugin API 0.3.0, C6).
+ * Feature-detect: an older host omits `users`.
+ */
+export interface IHostUsersServices {
+    /**
+     * Participants the signed-in person manages (`form.on_behalf` + update on
+     * one of their groups; superuser sees all non-system). Same shape as
+     * `GET /users/managed`.
+     */
+    searchManaged(params?: IManagedUsersQuery): Promise<IManagedUsersData>;
+}
 
 /** HTTP method accepted by the host request bridge. */
 export type TMobileHostMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
@@ -233,9 +262,28 @@ export interface IMobileHostServices {
      * Optional: feature-detect (`if (host.getPluginStorage)`).
      */
     getPluginStorage?(pluginId: string): IMobilePluginStorage;
+    /**
+     * Managed-users picker for on-behalf writes (plugin API 0.3.0, C6).
+     * Optional: feature-detect (`if (host.users?.searchManaged)`).
+     */
+    users?: IHostUsersServices;
+}
+
+/**
+ * Web host services exposed to a plugin's web package (plugin API 0.3.0).
+ * The web host owns the session cookie / bearer token; the plugin only asks
+ * for the managed-users list through {@link users}.
+ */
+export interface IWebHostServices {
+    /**
+     * Managed-users picker for on-behalf writes (C6). Same contract as
+     * {@link IMobileHostServices.users}.
+     */
+    users: IHostUsersServices;
 }
 
 let registeredHostServices: IMobileHostServices | null = null;
+let registeredWebHostServices: IWebHostServices | null = null;
 
 /**
  * Register the host services implementation. Called once by the native
@@ -253,4 +301,21 @@ export function setMobileHostServices(services: IMobileHostServices | null): voi
  */
 export function getMobileHostServices(): IMobileHostServices | null {
     return registeredHostServices;
+}
+
+/**
+ * Register the web host services. Called once by the web host during boot
+ * (before any plugin renders). Re-registering replaces the previous
+ * implementation (e.g. on logout).
+ */
+export function setWebHostServices(services: IWebHostServices | null): void {
+    registeredWebHostServices = services;
+}
+
+/**
+ * Read the registered web host services. Returns `null` when no host has
+ * registered yet — a plugin must feature-detect and degrade gracefully.
+ */
+export function getWebHostServices(): IWebHostServices | null {
+    return registeredWebHostServices;
 }

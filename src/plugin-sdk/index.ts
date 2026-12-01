@@ -111,6 +111,8 @@ export { definePlugin, defineMobilePlugin, definePluginRealtimeTopic } from './d
 
 export type {
     IMobileHostServices,
+    IWebHostServices,
+    IHostUsersServices,
     IMobileHostRequest,
     IMobileHostResponse,
     TMobileHostMethod,
@@ -119,13 +121,19 @@ export type {
     IMobilePluginStorage,
     TMobileHostPermission,
     TMobileHostPermissionState,
+    IManagedUserItem,
+    IManagedUsersData,
+    IManagedUsersQuery,
+    IManagedUsersSearchParams,
+    IManagedUsersResult,
 } from './host-services';
 export {
     setMobileHostServices,
     getMobileHostServices,
-    PLUGIN_UPLOAD_MAX_BYTES,
-    PLUGIN_STORAGE_MAX_BYTES,
+    setWebHostServices,
+    getWebHostServices,
 } from './host-services';
+export { PLUGIN_UPLOAD_MAX_BYTES, PLUGIN_STORAGE_MAX_BYTES } from './host-services';
 
 // Text helpers for native mobile plugin text (C30). One implementation: the
 // same functions core renderers use; not copied.
