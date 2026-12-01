@@ -21,7 +21,7 @@ stays `0.3.0` (v1.32.0); additive.
   `PluginRecordFilesInterface` (C32).
 - **Added** `PLUGIN_UPLOAD_MAX_BYTES` (25 MB, C27) and `PLUGIN_STORAGE_MAX_BYTES`
   (256 KB, C29) to `plugin-sdk`, the limits the app enforces, so a plugin
-  refuses a large file before reading it instead of copying the number (F433).
+  refuses a large file before reading it instead of copying the number (F437).
   The app can import them instead of defining its own.
 - **Added** `IPluginStylePage.locale`: the code of the page's language
   (`de-CH`, null while unknown), so a web plugin style shows its own texts in
