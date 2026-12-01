@@ -100,6 +100,12 @@ export interface IPluginStylePage {
     /** Page id; null while the page content is not known yet. */
     id: number | null;
     languageId: number | null;
+    /**
+     * The code of that language (`de-CH`), for a plugin that shows texts of
+     * its own in the page's language; null while the languages are not known.
+     * Mobile plugin styles read the same code from `values.language`.
+     */
+    locale: string | null;
     /** Whether the page is shown as the editor's draft (preview mode). */
     preview: boolean;
     /** The page's declared route parameters (`page.route_params`). */

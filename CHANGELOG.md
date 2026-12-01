@@ -18,11 +18,15 @@ Additive: a plugin declaring `0.2.0` keeps installing.
 - **Changed** `PLUGIN_API_VERSION` to `0.3.0` for the backend data doors:
   `saveWithoutOwner`, `deleteRecord`, column labels and taking over a visitor's
   record on `PluginRecordWriterInterface`, `PluginDataTableInterface` (C31) and
-  `PluginRecordFilesInterface` (C32). No TypeScript surface changes.
+  `PluginRecordFilesInterface` (C32).
 - **Added** `PLUGIN_UPLOAD_MAX_BYTES` (25 MB, C27) and `PLUGIN_STORAGE_MAX_BYTES`
   (256 KB, C29) to `plugin-sdk`, the limits the app enforces, so a plugin
   refuses a large file before reading it instead of copying the number (F433).
   The app can import them instead of defining its own.
+- **Added** `IPluginStylePage.locale`: the code of the page's language
+  (`de-CH`, null while unknown), so a web plugin style shows its own texts in
+  the page's language (the SurveyJS survey). Mobile plugin styles already get
+  it as `values.language`. The web host must fill it.
 
 ## v1.31.0
 
