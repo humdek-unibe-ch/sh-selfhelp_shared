@@ -13,7 +13,9 @@ This project follows semantic versioning.
 ## Unreleased
 
 Minor: plugin data doors (backend) and two SDK additions. `PLUGIN_API_VERSION`
-stays `0.3.0` (v1.32.0); additive.
+stays `0.3.0` (v1.32.0); additive. `MOBILE_RENDERER_VERSION` is `0.5.0`: the
+mobile host passes the typed `page` to plugin styles and offers `host.ui`; a
+plugin that relies on them declares `compatibility.mobile` `>=0.5.0`.
 
 - **Changed** plugin API `0.3.0` also covers the backend data doors:
   `saveWithoutOwner`, `deleteRecord`, column labels and taking over a visitor's

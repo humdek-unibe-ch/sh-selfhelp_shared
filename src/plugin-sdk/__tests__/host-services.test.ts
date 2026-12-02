@@ -254,11 +254,14 @@ describe('host service limits a plugin can read', () => {
 });
 
 describe('mobile renderer compatibility at the bumped version', () => {
-    it('advertises 0.4.0 and gates plugin compatibility.mobile ranges against it', () => {
-        expect(MOBILE_RENDERER_VERSION).toBe('0.4.0');
+    it('advertises 0.5.0 and gates plugin compatibility.mobile ranges against it', () => {
+        expect(MOBILE_RENDERER_VERSION).toBe('0.5.0');
+        expect(isMobileRendererCompatible('>=0.5.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.2.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.4.0')).toBe(true);
-        expect(isMobileRendererCompatible('^0.4.0')).toBe(true);
+        // A caret on 0.x stops at the next minor, so plugins declare `>=` floors.
+        expect(isMobileRendererCompatible('^0.4.0')).toBe(false);
+        expect(isMobileRendererCompatible('^0.5.0')).toBe(true);
         expect(isMobileRendererCompatible('^0.3.0')).toBe(false);
         expect(isMobileRendererCompatible('^0.1.0')).toBe(false);
     });

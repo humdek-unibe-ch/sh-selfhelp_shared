@@ -270,7 +270,7 @@ export interface IMobileHostServices {
     users?: IHostUsersServices;
     /**
      * The app's own UI components (HeroUI Native, light and dark mode), the
-     * same ones core styles render with (renderer 0.4.0, C35). A plugin draws
+     * same ones core styles render with (renderer 0.5.0, C35). A plugin draws
      * its native chrome (an error box, a button, text) with these instead of
      * hard-coded colours, so it looks like the rest of the app. Not for
      * WebView content.

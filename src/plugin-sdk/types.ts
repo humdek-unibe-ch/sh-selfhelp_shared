@@ -125,6 +125,8 @@ export interface IPluginStylePage {
  * of an {@link IStyleDefinition} in `defineMobilePlugin`): the section as the
  * page payload carries it, the page's values (the core styles' map), and the
  * typed page. Read the page, language and light/dark mode from `page`.
+ * Passed from mobile renderer `0.5.0` on; a plugin whose `compatibility.mobile`
+ * floor is older checks that `page` is there.
  */
 export interface IMobilePluginStyleProps {
     section: Record<string, unknown>;
