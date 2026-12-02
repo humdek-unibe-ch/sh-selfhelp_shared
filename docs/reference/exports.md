@@ -2,7 +2,7 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` 1.32.0 and the unreleased plugin SDK additions after it.
+Applies to: `@selfhelp/shared` 1.33.0.
 Last verified: 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 

@@ -10,7 +10,7 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
-## Unreleased
+## v1.33.0
 
 Minor: plugin data doors (backend) and two SDK additions. `PLUGIN_API_VERSION`
 stays `0.3.0` (v1.32.0); additive. `MOBILE_RENDERER_VERSION` is `0.5.0`: the
