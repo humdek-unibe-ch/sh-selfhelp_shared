@@ -27,6 +27,9 @@ SPDX-License-Identifier: MPL-2.0
  * services `users.searchManaged` (web and mobile). A bare `pluginApiVersion`
  * is a minimum within the same major **including the patch** (F332 / F363),
  * matching the backend `PluginCompatibility::pluginApiSatisfied`.
+ * It also covers the backend data doors for a plugin's own data: records
+ * without an owner (a visitor's) and taking them over, deleting a record,
+ * column labels, the plugin's tables (C31) and the files of their records (C32).
  */
 export const PLUGIN_API_VERSION = '0.3.0' as const;
 
@@ -65,8 +68,15 @@ export const PLUGIN_API_VERSION = '0.3.0' as const;
  * `stripHtmlToText` / `IInlineNode` exported from `plugin-sdk`. All members are
  * optional, so a plugin feature-detects them; plugins declare `>=` ranges in
  * `compatibility.mobile`.
+ *
+ * `0.5.0` passes the typed `page` to plugin styles (`IMobilePluginStyleProps`:
+ * id, language id and code, light/dark mode, preview, route), the same shape the
+ * web host passes, and adds the optional `IMobileHostServices.ui` (the app's UI
+ * adapters, C35). A plugin that relies on `page` or `ui` declares `>=0.5.0`; one
+ * that declares an older floor feature-detects both, because an app before
+ * 0.5.0 passes neither.
  */
-export const MOBILE_RENDERER_VERSION = '0.4.0' as const;
+export const MOBILE_RENDERER_VERSION = '0.5.0' as const;
 
 export interface ISemver {
     major: number;

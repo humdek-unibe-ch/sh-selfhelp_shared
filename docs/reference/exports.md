@@ -2,9 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` 1.30.0.
-Last verified: 2026-11-24.
-Last verified: 2026-11-25.
+Applies to: `@selfhelp/shared` 1.33.0.
+Last verified: 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@selfhelp/shared` is the single source of truth shared by `sh-selfhelp_frontend` and `sh-selfhelp_mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -184,3 +183,12 @@ import {
 ```
 
 This contract guarantees `react`, `@mantine/core`, `@tanstack/react-query`, and `@selfhelp/shared` (plus their documented subpaths) stay single-instance across the host shell and every loaded plugin.
+
+## Plugin SDK: what a style receives and the host limits
+
+`@selfhelp/shared/plugin-sdk` also carries the contract between the hosts and plugin style components. `PLUGIN_API_VERSION` (the web and backend plugin API, `0.3.0`) and `MOBILE_RENDERER_VERSION` (the mobile renderer contract, `0.5.0`: the typed `page` and `host.ui`) are separate axes.
+
+- `IPluginStylePage` is the typed `page` both hosts pass to a plugin style: `id`, `languageId`, `locale` (the language code, `de-CH`, null while unknown), `colorScheme` (`TPluginColorScheme`: `'light'` or `'dark'`), `preview` and `routeParams`.
+- `IPluginStyleProps` are the web style props (they include `page` and `pageModal`). `IMobilePluginStyleProps` are the mobile style props: `section`, `values` (the core styles' map, not part of the plugin API) and `page`.
+- `PLUGIN_UPLOAD_MAX_BYTES` (25 MB) and `PLUGIN_STORAGE_MAX_BYTES` (256 KB) are the limits the app enforces for `host.upload` and the device storage, so a plugin refuses a large file before reading it.
+- `IMobileHostServices.ui` (optional, C35) is the app's `IMobileUiAdapters` (`MobileButton`, `MobileText`, `MobileCard`, ...), so a mobile plugin draws native chrome in the app's HeroUI look and light/dark mode. The adapter types are exported from `plugin-sdk`; a plugin feature-detects `host.ui` and keeps a plain fallback.

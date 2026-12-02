@@ -89,21 +89,49 @@ export interface IPluginPageModal {
     closeModal: () => void;
 }
 
+/** The light or dark mode the page is shown in. */
+export type TPluginColorScheme = 'light' | 'dark';
+
 /**
- * The page a plugin section is drawn on. A plugin endpoint that serves or
- * accepts data for the section names the page and the section in every call
- * (with this language, preview state and route), so the server can check
- * access and read the section's settings itself (rule 7.7), like the core
- * form and form list do.
+ * The page a plugin section is drawn on, passed as `page` by the web and the
+ * mobile host alike. A plugin endpoint that serves or accepts data for the
+ * section names the page and the section in every call (with this language,
+ * preview state and route), so the server can check access and read the
+ * section's settings itself (rule 7.7), like the core form and form list do.
  */
 export interface IPluginStylePage {
     /** Page id; null while the page content is not known yet. */
     id: number | null;
     languageId: number | null;
+    /**
+     * The code of that language (`de-CH`), for a plugin that shows texts of
+     * its own in the page's language; null while the languages are not known.
+     */
+    locale: string | null;
+    /**
+     * The light or dark mode the page is shown in (on mobile the app's own
+     * setting, Auto resolved), for a plugin that draws UI the host theme does
+     * not reach (a WebView, a canvas).
+     */
+    colorScheme: TPluginColorScheme;
     /** Whether the page is shown as the editor's draft (preview mode). */
     preview: boolean;
     /** The page's declared route parameters (`page.route_params`). */
     routeParams: Record<string, string>;
+}
+
+/**
+ * Props the mobile host passes to a plugin style component (the `component`
+ * of an {@link IStyleDefinition} in `defineMobilePlugin`): the section as the
+ * page payload carries it, the page's values (the core styles' map), and the
+ * typed page. Read the page, language and light/dark mode from `page`.
+ * Passed from mobile renderer `0.5.0` on; a plugin whose `compatibility.mobile`
+ * floor is older checks that `page` is there.
+ */
+export interface IMobilePluginStyleProps {
+    section: Record<string, unknown>;
+    values: Record<string, unknown>;
+    page: IPluginStylePage;
 }
 
 /**

@@ -31,6 +31,7 @@ import type {
     IManagedUsersData,
     IManagedUsersQuery,
 } from '../types/api/managed-users';
+import type { IMobileUiAdapters } from '../types/mobile-adapters';
 
 export type {
     IManagedUserItem,
@@ -145,6 +146,20 @@ export interface IMobileHostUploadRequest {
     query?: Record<string, string | number | boolean>;
 }
 
+/**
+ * The most a host sends in one {@link IMobileHostServices.upload} request,
+ * files and text parts together (C27): 25 MB. A plugin refuses a larger file
+ * before reading it into memory; the host answers `file_too_large`.
+ */
+export const PLUGIN_UPLOAD_MAX_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The most one plugin keeps in {@link IMobileHostServices.getPluginStorage}
+ * per server and user (C29): 256 KB. A write over it rejects with
+ * `plugin_storage_full`.
+ */
+export const PLUGIN_STORAGE_MAX_BYTES = 256 * 1024;
+
 /** What a plugin may ask the host to request from the system (C28). */
 export type TMobileHostPermission = 'microphone' | 'camera';
 
@@ -253,6 +268,17 @@ export interface IMobileHostServices {
      * Optional: feature-detect (`if (host.users?.searchManaged)`).
      */
     users?: IHostUsersServices;
+    /**
+     * The app's own UI components (HeroUI Native, light and dark mode), the
+     * same ones core styles render with (renderer 0.5.0, C35). A plugin draws
+     * its native chrome (an error box, a button, text) with these instead of
+     * hard-coded colours, so it looks like the rest of the app. Not for
+     * WebView content.
+     *
+     * Optional: feature-detect (`if (host.ui)`) and keep a plain fallback for
+     * an older app.
+     */
+    ui?: IMobileUiAdapters;
 }
 
 /**

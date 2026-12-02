@@ -38,6 +38,7 @@ import {
     setMobileHostServices,
     setWebHostServices,
 } from '../host-services';
+import type { IMobileUiAdapters } from '../index';
 import { MOBILE_RENDERER_VERSION, isMobileRendererCompatible } from '../version';
 
 afterEach(() => {
@@ -244,12 +245,23 @@ describe('renderer 0.4.0 optional host services (C27 to C29)', () => {
     });
 });
 
+describe('host service limits a plugin can read', () => {
+    it('exports the upload and device storage limits the app enforces (C27, C29)', async () => {
+        const sdk = await import('../index');
+        expect(sdk.PLUGIN_UPLOAD_MAX_BYTES).toBe(25 * 1024 * 1024);
+        expect(sdk.PLUGIN_STORAGE_MAX_BYTES).toBe(256 * 1024);
+    });
+});
+
 describe('mobile renderer compatibility at the bumped version', () => {
-    it('advertises 0.4.0 and gates plugin compatibility.mobile ranges against it', () => {
-        expect(MOBILE_RENDERER_VERSION).toBe('0.4.0');
+    it('advertises 0.5.0 and gates plugin compatibility.mobile ranges against it', () => {
+        expect(MOBILE_RENDERER_VERSION).toBe('0.5.0');
+        expect(isMobileRendererCompatible('>=0.5.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.2.0')).toBe(true);
         expect(isMobileRendererCompatible('>=0.4.0')).toBe(true);
-        expect(isMobileRendererCompatible('^0.4.0')).toBe(true);
+        // A caret on 0.x stops at the next minor, so plugins declare `>=` floors.
+        expect(isMobileRendererCompatible('^0.4.0')).toBe(false);
+        expect(isMobileRendererCompatible('^0.5.0')).toBe(true);
         expect(isMobileRendererCompatible('^0.3.0')).toBe(false);
         expect(isMobileRendererCompatible('^0.1.0')).toBe(false);
     });
@@ -309,5 +321,40 @@ describe('users.searchManaged on web and mobile host bridges (C6, P5-A2)', () =>
         });
         expect(getMobileHostServices()?.users).toBeUndefined();
         expect(getWebHostServices()).toBeNull();
+    });
+});
+
+describe('app UI adapters for plugins (C35)', () => {
+    const stub = (): null => null;
+    const ui: IMobileUiAdapters = {
+        MobileButton: stub,
+        MobileText: stub,
+        MobileContainer: stub,
+        MobileCard: stub,
+        MobileInput: stub,
+        MobileTextarea: stub,
+        MobileSwitch: stub,
+        MobileCheckbox: stub,
+        MobileSelect: stub,
+        MobileModal: stub,
+    };
+    const base: IMobileHostServices = {
+        apiBaseUrl: () => 'https://cms.example.com',
+        getAccessToken: () => null,
+        request: () => Promise.resolve({ ok: true, status: 200, data: null }),
+    };
+
+    it('hands a plugin the app adapters through the host so it can draw native chrome in the app look', () => {
+        setMobileHostServices({ ...base, ui });
+        const host = getMobileHostServices();
+        expect(host?.ui).toBe(ui);
+        expect(host?.ui?.MobileButton).toBe(ui.MobileButton);
+        expect(host?.ui?.MobileCard).toBe(ui.MobileCard);
+        expect(host?.ui?.MobileText).toBe(ui.MobileText);
+    });
+
+    it('omits ui on an older host so a plugin must feature-detect it', () => {
+        setMobileHostServices(base);
+        expect(getMobileHostServices()?.ui).toBeUndefined();
     });
 });
