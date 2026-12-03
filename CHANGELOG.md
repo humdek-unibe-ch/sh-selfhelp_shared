@@ -10,6 +10,31 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## v1.33.0
+
+Minor: translation workbench contracts for the admin Translations screen
+(task `2026-11-30-translation-fallback`, Part 2; extended by
+`2026-12-02-translations-redesign`, Part 2). Additive. Not published yet.
+
+- **Added** API types in `src/types/api/translations.ts` for translation
+  entries, summary, save, unpublished pages and import preview (C3–C6, C12).
+- **Added** endpoint constants `ENDPOINTS.ADMIN_TRANSLATIONS` (entries, summary,
+  unpublished, export, import preview/apply) and
+  `ENDPOINTS.ADMIN_NAVIGATION.ITEM_HISTORY` (C7, C13).
+- **Changed** `TDataRevisionSource` to include door `translation`; **added**
+  `TRevisionHistoryKind` with `navigation_item` (C7, C13).
+- **Added** (redesign K1) on `ITranslationEntry`: `field_type`, `field_name`,
+  `variables` (`ITranslationVariablesRef` with
+  `TTranslationVariablesContext` `section` | `page` | `action` | `global`).
+- **Changed** (redesign K1a, fix 1) `ITranslationEntry.format` /
+  `TTranslationFormat`: now names how the value is stored (`html` for
+  RichTextField / TextInputWithMentions fields and action subject/body;
+  `markdown` for field type `markdown`; `text` for plain identifiers, email,
+  code, menu, record and global units). Same three values as C3; the screen
+  draws from it. JSDoc updated.
+- **Added** (redesign K3) refusal reasons `tags_mismatch` and
+  `variables_mismatch` on `TTranslationRefusalReason` (import preview/apply).
+
 ## v1.32.0
 
 Minor: December revision rework contracts for the web and mobile clients and
