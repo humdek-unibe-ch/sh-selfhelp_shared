@@ -124,6 +124,15 @@ const RESPONSE_SCHEMA_MAPPING = [
         requiredPath: ['properties', 'data', 'properties', 'page', 'required'],
     },
     {
+        // Mobile version floors + sh-mobile-config texts (F424 / fix-1).
+        // IClientVersionInfo mirrors data; nested IClientUpdateTexts holds the nine labels.
+        schemaFile: 'responses/frontend/client_version.json',
+        sourceFile: 'src/api/clientVersion.ts',
+        label: 'client version info (IClientVersionInfo)',
+        requiredPath: ['properties', 'data', 'required'],
+    },
+
+    {
         // RESOLVED DRIFT (was knownDrift): IFormSubmitData now mirrors the real
         // FormController contract {record_id, section_id, page_id, submitted_at,
         // user_authenticated}. The legacy success/message/redirect_url fields

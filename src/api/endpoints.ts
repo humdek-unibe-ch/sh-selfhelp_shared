@@ -57,6 +57,11 @@ export const ENDPOINTS = {
         PAGES: `${API_VERSION_PREFIX}/search/pages`,
     },
     LANGUAGES: `${API_VERSION_PREFIX}/languages`,
+    /**
+     * Public mobile version info (F424). Answers `IClientVersionInfo` in the
+     * envelope; a mobile request is still checked like every other.
+     */
+    CLIENT_VERSION: `${API_VERSION_PREFIX}/client-version`,
     FORMS: {
         SUBMIT: `${API_VERSION_PREFIX}/forms/submit`,
         UPDATE: `${API_VERSION_PREFIX}/forms/update`,
@@ -211,6 +216,18 @@ export const HEADER_CLIENT_TYPE = 'X-Client-Type';
 export const CLIENT_TYPE_WEB = 'web';
 export const CLIENT_TYPE_MOBILE = 'mobile';
 export const CLIENT_TYPE_MOBILE_AND_WEB = 'mobile_and_web';
+
+/**
+ * Mobile app release version (`MAJOR.MINOR.PATCH` with optional `-prerelease`).
+ * Sent on every mobile `/cms-api` request (F424).
+ */
+export const HEADER_CLIENT_VERSION = 'X-Client-Version';
+
+/**
+ * Soft-update hint on a mobile reply when the version is at or above the
+ * minimum and below the recommended version (F424).
+ */
+export const HEADER_CLIENT_UPDATE = 'X-Client-Update';
 
 export type TClientType =
     | typeof CLIENT_TYPE_WEB

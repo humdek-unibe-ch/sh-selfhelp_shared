@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` 1.34.0.
-Last verified: 2026-12-03 (translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@selfhelp/shared` 1.35.0.
+Last verified: 2026-12-03 (mobile version check nested `texts`, fix-1); 2026-12-03 (translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@selfhelp/shared` is the single source of truth shared by `sh-selfhelp_frontend` and `sh-selfhelp_mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -34,7 +34,7 @@ The root export (`src/index.ts`) re-exports: `types`, `registry`, `api`, `theme`
 | `src/content/` | Content helpers both clients share: the language-independent sentinel (`LANGUAGE_INDEPENDENT_ID` / `LOCALE`, `isLanguageIndependent`), inline formatting, option labels, form-record prefill, and the URL state of entry lists (`formListState.ts`). |
 | `src/types/mantine/` | Shared semantic size, radius, spacing, and color type definitions. |
 | `src/registry/` | Typed style registry (`styles.registry.ts`) mapping `style_name` to schema metadata. |
-| `src/api/` | Frontend-facing `/cms-api/v1/*` endpoint catalog, and the readers of the structured form and list refusals (`formListErrors.ts`: stale version, blocked restore, invalid form data, any refusal by `data.reason`). |
+| `src/api/` | Frontend-facing `/cms-api/v1/*` endpoint catalog; mobile version check (`clientVersion.ts`: `IClientVersionInfo`, `IClientUpdateTexts`, `getClientUpdateRequired`, `HEADER_CLIENT_VERSION` / `HEADER_CLIENT_UPDATE`); and the readers of the structured form and list refusals (`formListErrors.ts`: stale version, blocked restore, invalid form data, any refusal by `data.reason`). |
 | `src/theme/` | Theme token tables and the Tailwind preset used by both apps. |
 | `src/interpolation/` | `replaceCalcedValues()` placeholder replacement for CMS text. |
 | `src/condition/` | JSON-Logic condition evaluator mirroring backend condition handling. |
@@ -170,6 +170,14 @@ if (message && pageDependsOn(page?.sync, message.tags)) {
   `src/types/api/translations.ts` (`ITranslationEntry` with `format` = storage kind `html` | `markdown` | `text`,
   `field_type`, `field_name`, `variables`; refusal reasons incl. `tags_mismatch`, `variables_mismatch`);
   `TDataRevisionSource` door `translation`, `TRevisionHistoryKind`.
+- Mobile version check (1.35.0, F424): `HEADER_CLIENT_VERSION` (`X-Client-Version`, request),
+  `HEADER_CLIENT_UPDATE` (`X-Client-Update`, response), `CLIENT_UPDATE_AVAILABLE` (`available`),
+  `CLIENT_UPDATE_REQUIRED_ERROR` (`client_update_required`), `ENDPOINTS.CLIENT_VERSION`
+  (`GET /cms-api/v1/client-version`), types `IClientVersionInfo`
+  (`minimum_version`, `recommended_version`, `texts`) and `IClientUpdateTexts`
+  (nine labels from `sh-mobile-config`), and `getClientUpdateRequired(error)`
+  (returns the 426 body `data` when both versions and all nine texts are
+  strings, else `null`).
 - `IPagePayload` / `pageFromPayload`: unwrap `{ page, sync? }` so the sync block travels with the
   cached page. `IGetPageResponse` and `IResolvePageResponse` data include optional `sync`.
 - `IAuthEventsBootstrap` is the data of `GET /auth/events`; `syncTopics` lists the topics to

@@ -10,6 +10,22 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## v1.35.0
+
+Minor: mobile app version check contract (F424; task
+`2026-12-03-mobile-version-check`, Part 1; fix-1 nested `texts`). Additive.
+Never published before this shape.
+
+- **Added** request header `HEADER_CLIENT_VERSION` (`X-Client-Version`) and reply
+  header `HEADER_CLIENT_UPDATE` (`X-Client-Update`).
+- **Added** `ENDPOINTS.CLIENT_VERSION` (`GET /cms-api/v1/client-version`).
+- **Added** `IClientUpdateTexts` (nine screen/hint labels), `IClientVersionInfo`
+  (`minimum_version`, `recommended_version`, `texts`),
+  `CLIENT_UPDATE_REQUIRED_ERROR` (`client_update_required`),
+  `CLIENT_UPDATE_AVAILABLE` (`available`), and `getClientUpdateRequired()` in
+  `src/api/clientVersion.ts` so clients read a 426 update-required body the
+  same way. All nine `texts` keys must be strings or the helper returns null.
+
 ## v1.34.0
 
 Minor: translation workbench contracts for the admin Translations screen
