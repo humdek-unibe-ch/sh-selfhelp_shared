@@ -2,8 +2,8 @@
 
 Audience: Developers consuming the shared package.
 Status: active.
-Applies to: `@selfhelp/shared` 1.33.0.
-Last verified: 2026-12-01 (plugin SDK section); the rest 2026-11-25.
+Applies to: `@selfhelp/shared` 1.34.0.
+Last verified: 2026-12-03 (translation workbench contracts); 2026-12-01 (plugin SDK section); the rest 2026-11-25.
 Source of truth: `package.json` `exports`, `src/index.ts`, and the modules under `src/`.
 
 `@selfhelp/shared` is the single source of truth shared by `sh-selfhelp_frontend` and `sh-selfhelp_mobile` for CMS/page/style types, API contracts, theme tokens, and small runtime helpers that mirror backend behavior.
@@ -165,6 +165,11 @@ if (message && pageDependsOn(page?.sync, message.tags)) {
   and `.TAKE_OVER(pageId)` (POST); every route answers `IPageLockStatus`. Refusals use
   `PAGE_VERSION_REQUIRED_ERROR`, `STALE_PAGE_VERSION_ERROR`, `PAGE_LOCKED_ERROR` and
   `LOCK_IDLE_ENDED_ERROR` (`lock_idle_ended`; resume through take-over).
+- Translations workbench (1.34.0): `ENDPOINTS.ADMIN_TRANSLATIONS` (`ENTRIES`, `SUMMARY`, `UNPUBLISHED`,
+  `EXPORT`, `IMPORT_PREVIEW`, `IMPORT_APPLY`) and `ENDPOINTS.ADMIN_NAVIGATION.ITEM_HISTORY(itemId)`; the types in
+  `src/types/api/translations.ts` (`ITranslationEntry` with `format` = storage kind `html` | `markdown` | `text`,
+  `field_type`, `field_name`, `variables`; refusal reasons incl. `tags_mismatch`, `variables_mismatch`);
+  `TDataRevisionSource` door `translation`, `TRevisionHistoryKind`.
 - `IPagePayload` / `pageFromPayload`: unwrap `{ page, sync? }` so the sync block travels with the
   cached page. `IGetPageResponse` and `IResolvePageResponse` data include optional `sync`.
 - `IAuthEventsBootstrap` is the data of `GET /auth/events`; `syncTopics` lists the topics to

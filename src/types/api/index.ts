@@ -16,3 +16,4 @@ export * from './scheduled-jobs';
 export * from './timeline';
 export * from './attention';
 export * from './managed-users';
+export * from './translations';

@@ -174,6 +174,27 @@ export const ENDPOINTS = {
         ERASE_TABLE: (tableId: number): string =>
             `${API_VERSION_PREFIX}/admin/data/tables/${tableId}/erase`,
     },
+    /**
+     * Translation workbench (task `2026-11-30-translation-fallback`, C3–C6, C11–C12).
+     * Read routes: `admin.language.read`. Entries PUT / import apply: any one of
+     * the item update rights, then checked per unit.
+     */
+    ADMIN_TRANSLATIONS: {
+        /** GET list, PUT save (C3, C5). */
+        ENTRIES: `${API_VERSION_PREFIX}/admin/translations/entries`,
+        SUMMARY: `${API_VERSION_PREFIX}/admin/translations/summary`,
+        UNPUBLISHED: `${API_VERSION_PREFIX}/admin/translations/unpublished`,
+        EXPORT: `${API_VERSION_PREFIX}/admin/translations/export`,
+        IMPORT_PREVIEW: `${API_VERSION_PREFIX}/admin/translations/import/preview`,
+        IMPORT_APPLY: `${API_VERSION_PREFIX}/admin/translations/import/apply`,
+    },
+    /**
+     * Menu item revision history (C7). Route permission `admin.navigation.read`.
+     */
+    ADMIN_NAVIGATION: {
+        ITEM_HISTORY: (itemId: number): string =>
+            `${API_VERSION_PREFIX}/admin/navigation/items/${itemId}/history`,
+    },
 } as const;
 
 /** Header on every response to a signed-in caller: the access stamp (live sync, C5). */

@@ -13,7 +13,8 @@ export type TRevisionActorKind = 'user' | 'visitor' | 'system' | 'job' | 'on_beh
 
 /**
  * Door of a record write (`source` on record history). Includes `plugin`
- * (a plugin wrote through the host writer).
+ * (a plugin wrote through the host writer) and `translation` (Translations
+ * screen / import; fires no table actions).
  */
 export type TDataRevisionSource =
     | 'form'
@@ -22,7 +23,22 @@ export type TDataRevisionSource =
     | 'job'
     | 'import'
     | 'system'
-    | 'plugin';
+    | 'plugin'
+    | 'translation';
+
+/**
+ * Kinds of the revision journal that have a plain history list (contract C2 /
+ * C7 of the translation workbench). Records have their own viewer; pages have
+ * the page versions screen.
+ */
+export type TRevisionHistoryKind =
+    | 'group'
+    | 'role'
+    | 'asset'
+    | 'page_access'
+    | 'membership'
+    | 'action'
+    | 'navigation_item';
 
 /** Operations a record revision may name (C2 + C12). */
 export type TDataRevisionOperation =
