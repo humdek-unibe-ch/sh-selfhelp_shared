@@ -7,9 +7,9 @@ import { definePlugin } from '../define';
 import type { IPluginManifest } from '../manifest';
 import { PLUGIN_API_VERSION } from '../version';
 
-describe('definePlugin sync map and PLUGIN_API_VERSION 0.3.0 (C2, C10)', () => {
-    it('accepts a sync map on definePlugin and reports PLUGIN_API_VERSION 0.3.0', () => {
-        expect(PLUGIN_API_VERSION).toBe('0.3.0');
+describe('definePlugin sync map and PLUGIN_API_VERSION (C2, C10)', () => {
+    it('accepts a sync map on definePlugin and reports the current PLUGIN_API_VERSION', () => {
+        expect(PLUGIN_API_VERSION).toBe('0.4.0');
 
         const registration = definePlugin({
             id: 'sh2-shp-qa-hooks',
