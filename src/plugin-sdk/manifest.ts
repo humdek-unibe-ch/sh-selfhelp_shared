@@ -96,6 +96,14 @@ export interface IPluginManifestSecurity {
     };
     /** External hosts the plugin will load assets/data from. */
     externalHosts?: IPluginManifestExternalHost[];
+    /**
+     * Request headers of the plugin's own routes that a cross-origin client
+     * sends (plugin API 0.4.0). The host adds them to its CORS allow-list
+     * while the plugin is enabled. `X-` and letters, digits and dashes; never
+     * a core header (`X-Client-Type`, `X-Page-Version`, ...) or a forwarding
+     * header (`X-Forwarded-*`, `X-Real-IP`).
+     */
+    requestHeaders?: string[];
     /** Path to file containing checksum/signature, optional. */
     signaturePath?: string;
 }
