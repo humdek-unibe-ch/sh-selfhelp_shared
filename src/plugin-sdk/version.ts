@@ -35,8 +35,13 @@ SPDX-License-Identifier: MPL-2.0
  * that the host adds to its CORS allow-list while the plugin is enabled, so a
  * cross-origin client (the mobile app in a browser) can send a secret as a
  * header instead of in the URL (decided 2026-12-04).
+ *
+ * `0.5.0` (task `2026-12-04-sh1-leftovers`): manifest aliases removed. Routes
+ * use `permissions` (array) only; `compatibility.selfhelp` and top-level
+ * `pluginApiVersion` only (no `compatibility.core` / `compatibility.pluginApi`
+ * or route `permission` string); `archive` is required where the schema says so.
  */
-export const PLUGIN_API_VERSION = '0.4.0' as const;
+export const PLUGIN_API_VERSION = '0.5.0' as const;
 
 /**
  * Mobile renderer contract version. This is the SECOND, mobile-only

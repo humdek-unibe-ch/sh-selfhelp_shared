@@ -9,7 +9,7 @@ import { PLUGIN_API_VERSION } from '../version';
 
 describe('definePlugin sync map and PLUGIN_API_VERSION (C2, C10)', () => {
     it('accepts a sync map on definePlugin and reports the current PLUGIN_API_VERSION', () => {
-        expect(PLUGIN_API_VERSION).toBe('0.4.0');
+        expect(PLUGIN_API_VERSION).toBe('0.5.0');
 
         const registration = definePlugin({
             id: 'sh2-shp-qa-hooks',
