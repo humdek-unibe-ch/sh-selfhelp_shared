@@ -65,7 +65,9 @@ describe('check-schema-parity script', () => {
         expect(output).toContain('mobile preview session data');
         expect(output).toContain('mobile preview exchange data');
         expect(output).toContain('mobile preview exchange request');
-        // The form-submit drift was resolved (no longer a tolerated warning).
+        // The auth events bootstrap mirrors the schema (`syncTopics` only; the legacy
+        // `topic` is gone from both) and there is no tolerated drift left.
+        expect(output).toContain('auth events bootstrap');
         expect(output).not.toContain('known-drift');
     });
 });

@@ -109,7 +109,8 @@ const RESPONSE_SCHEMA_MAPPING = [
     },
     {
         // Mercure subscriber bootstrap (live sync, C4). IAuthEventsBootstrap
-        // mirrors the data object, including syncTopics.
+        // mirrors the data object, including syncTopics (the legacy `topic`
+        // field is gone from the schema and the type).
         schemaFile: 'responses/auth/events.json',
         sourceFile: 'src/sync/types.ts',
         label: 'auth events bootstrap (IAuthEventsBootstrap / syncTopics)',
@@ -133,10 +134,9 @@ const RESPONSE_SCHEMA_MAPPING = [
     },
 
     {
-        // RESOLVED DRIFT (was knownDrift): IFormSubmitData now mirrors the real
-        // FormController contract {record_id, section_id, page_id, submitted_at,
-        // user_authenticated}. The legacy success/message/redirect_url fields
-        // are retained as deprecated optionals for migrating consumers.
+        // IFormSubmitData mirrors the real FormController contract {record_id,
+        // section_id, page_id, submitted_at, user_authenticated, version}. The
+        // legacy success/message/redirect_url fields are gone (one shape per contract).
         schemaFile: 'responses/frontend/form_submitted.json',
         sourceFile: 'src/types/api/forms.ts',
         label: 'form submit data',
