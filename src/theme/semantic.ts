@@ -600,8 +600,3 @@ export function resolveSharedStyle(props: ISharedStyleProps): {
         mobile: toHeroUiSemanticProps(props),
     };
 }
-
-/** @deprecated Use {@link toMantineSemanticProps}. */
-export const resolveSharedStyleForWeb = toMantineSemanticProps;
-/** @deprecated Use {@link toHeroUiSemanticProps}. */
-export const resolveSharedStyleForMobile = toHeroUiSemanticProps;
