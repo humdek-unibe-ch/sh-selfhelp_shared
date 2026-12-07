@@ -74,13 +74,14 @@ export interface ISyncBlock {
 }
 
 /**
- * Data of `GET /auth/events` (C4). For a guest `topic`, `impersonationTopic`
- * and `systemUpdateTopic` are `null` and `syncTopics` is the public topic only.
- * The token covers exactly the listed topics (plus plugin topics).
+ * Data of `GET /auth/events` (C4). For a guest `impersonationTopic` and
+ * `systemUpdateTopic` are `null` and `syncTopics` is the public topic only
+ * (at least one). The token covers exactly the listed topics (plus plugin
+ * topics). There is no coarse ACL topic; ACL changes arrive as `changed`
+ * with tag `acl` on a sync topic.
  */
 export interface IAuthEventsBootstrap {
     hubUrl: string;
-    topic: string | null;
     impersonationTopic: string | null;
     systemUpdateTopic: string | null;
     /** Sync topics to subscribe to: `[user, each group, each role, public]`, or `[public]` for a guest. */
