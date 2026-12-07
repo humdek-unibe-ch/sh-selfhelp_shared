@@ -17,7 +17,7 @@ export interface IBasePageSection {
     id_styles: number;
     style_name: TStyleName;
     position: number;
-    level: number | { content: string; meta: string | null };
+    level: number | { content: string };
     path: string;
     children: IBasePageSection[];
 }
