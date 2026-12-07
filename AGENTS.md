@@ -29,7 +29,7 @@ This repository is not a backend application. It does not contain controllers, e
 - `src/index.ts`: root public export surface.
 - `src/types`: shared types for styles, pages, auth, API DTOs, and Mantine-like scalar values.
 - `src/types/styles`: per-style CMS section interfaces grouped by domain.
-- `src/registry`: `STYLE_REGISTRY`, registry helpers, and renderer implementation-map types.
+- `src/registry`: `BASE_STYLE_REGISTRY` with `extendStyleRegistry`, registry helpers, and renderer implementation-map types.
 - `src/api`: `/cms-api/v1` endpoint constants and client type header constants.
 - `src/theme`: Mantine-derived token tables and shared Tailwind/Uniwind preset exports.
 - `src/condition`: client-side JSON-Logic condition evaluation mirroring backend `ConditionService`.
@@ -57,8 +57,8 @@ These rules apply to every documentation change in active SelfHelp2 repositories
 - Treat source files as shared contracts for multiple consumers.
 - Keep backend wire names intact, especially snake_case field names. Style names follow kebab-case (the legacy camelCase forms were renamed in v1.8.0); coordinate any further style rename across backend, frontend, and mobile in lockstep.
 - `style_name` is the discriminator for CMS styles.
-- Every user-facing style must be represented in both `TStyle` and `STYLE_REGISTRY`.
-- `STYLE_REGISTRY` is the runtime style registry; `TStyle` is the compile-time style union.
+- Every user-facing style must be represented in both `TStyle` and `BASE_STYLE_REGISTRY`.
+- `BASE_STYLE_REGISTRY` (core styles) plus the plugin entries of `extendStyleRegistry` is the runtime style registry; `TStyle` is the compile-time style union.
 - Keep root exports and package subpath exports intentional.
 - Existing public subpaths are `.`, `./registry`, `./theme`, and `./tailwind`.
 - Runtime helpers should stay small and deterministic.
@@ -243,7 +243,7 @@ Linting and package quality checks are **mandatory** whenever code is changed. T
 2. Use a literal `style_name` matching the backend/CMS style name.
 3. Use `IStyleWithSpacing` only if the style supports spacing fields.
 4. Add the interface to the `TStyle` union in `src/types/styles/unknown.ts`.
-5. Add the style to `STYLE_REGISTRY` with category, `canHaveChildren`, and (optionally) `platforms`.
+5. Add the style to `BASE_STYLE_REGISTRY` with category, `canHaveChildren`, and (optionally) `platforms`.
 6. Re-export from the relevant index file if a new file/group was added.
 7. Update consuming renderers in the web/mobile apps.
 8. Run `npm run typecheck`.
@@ -301,9 +301,9 @@ This project is multi-repository. The AI agent must always obey the `AGENTS.md` 
 - Public surface includes `definePlugin`, `defineMobilePlugin`, `definePluginRealtimeTopic`, `IStyleDefinition`, `IAdminPageDefinition`, `IMenuItemDefinition`, `IPluginApi`, `IPluginRegistration`, `IMobilePluginRegistration`, `IPluginHealthCheck`, `IPluginFeatureFlag`, `IRichTextEditorAdapter`, semver helpers (`assertCmsCompatibility`, `assertPluginApiVersion`), and TypeScript schemas mirroring the JSON Schemas for the plugin manifest, registry, and lock file.
 - The SDK has its own `pluginApiVersion` (currently `1.0`) that is independent of this package's npm version. Bumping it follows the host's plugin version semantics: patch = no breaking surface change; minor = additive; major = breaking.
 
-### Open style registry (`STYLE_REGISTRY` + `extendStyleRegistry`)
+### Open style registry (`BASE_STYLE_REGISTRY` + `extendStyleRegistry`)
 
-- `STYLE_REGISTRY` becomes a *closed* `BASE_STYLE_REGISTRY` for core styles plus a runtime `extendStyleRegistry(entries)` mutator used by plugin SDKs to register additional styles at boot.
+- The style registry is a *closed* `BASE_STYLE_REGISTRY` for core styles plus a runtime `extendStyleRegistry(entries)` mutator used by plugin SDKs to register additional styles at boot.
 - `TStyleName` accepts core styles strictly (`keyof typeof BASE_STYLE_REGISTRY`) plus an open `string & {}` for plugin styles so plugin keys do not break the type while keeping autocomplete on core names.
 - Adding a plugin style does NOT require editing this package; plugins extend the registry through the SDK.
 

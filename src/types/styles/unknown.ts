@@ -115,7 +115,7 @@ import type {
 /**
  * Discriminated union of every supported user-facing style. Adding a new
  * style means adding its interface AND extending this union AND registering
- * it in `STYLE_REGISTRY`.
+ * it in `BASE_STYLE_REGISTRY`.
  *
  * Admin/CMS-only styles are intentionally NOT in this union — the mobile
  * app does not render them.
@@ -216,9 +216,9 @@ export type TStyle =
 
 /**
  * Discriminator — name of every supported style. Derived from the
- * `STYLE_REGISTRY` keys (declared in `src/registry/styles.registry.ts`).
+ * `BASE_STYLE_REGISTRY` keys (declared in `src/registry/styles.registry.ts`).
  *
- * NOTE: Keep in sync with `STYLE_REGISTRY`. The registry is the source of
+ * NOTE: Keep in sync with `BASE_STYLE_REGISTRY`. The registry is the source of
  * truth at runtime; this type is the source of truth at compile time.
  */
 export type TStyleName = TStyle['style_name'];

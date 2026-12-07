@@ -252,14 +252,6 @@ export const FORM_SECTION_STYLE_NAMES = [
 /** One of {@link FORM_SECTION_STYLE_NAMES}. */
 export type TFormSectionStyleName = (typeof FORM_SECTION_STYLE_NAMES)[number];
 
-/**
- * Backward-compatible alias for the core registry. Pre-plugin code
- * imported `STYLE_REGISTRY`; that import still works and still resolves
- * to the closed core map. Plugin-aware code should call
- * `getMergedStyleRegistry()` to see plugin entries too.
- */
-export const STYLE_REGISTRY = BASE_STYLE_REGISTRY;
-
 export type TStyleRegistryKey = keyof typeof BASE_STYLE_REGISTRY;
 
 /**
