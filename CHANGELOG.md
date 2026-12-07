@@ -10,6 +10,17 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## v1.36.0
+
+Minor: plugin API `0.4.0` (decided 2026-12-04). Additive.
+
+- **Added** manifest `security.requestHeaders` (`IPluginManifestSecurity`): the
+  request headers of a plugin's own routes that the host adds to its CORS
+  allow-list while the plugin is enabled, so a cross-origin client (the mobile
+  app in a browser) can send a secret as a header instead of in the URL.
+- **Changed** `PLUGIN_API_VERSION` `0.3.0` -> `0.4.0`. A host `0.4.0` still
+  accepts plugins that declare `0.3.0` or `0.2.x`.
+
 ## v1.35.0
 
 Minor: mobile app version check contract (F424; task

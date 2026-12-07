@@ -30,8 +30,13 @@ SPDX-License-Identifier: MPL-2.0
  * It also covers the backend data doors for a plugin's own data: records
  * without an owner (a visitor's) and taking them over, deleting a record,
  * column labels, the plugin's tables (C31) and the files of their records (C32).
+ *
+ * `0.4.0`: manifest `security.requestHeaders`, the request headers of a plugin
+ * that the host adds to its CORS allow-list while the plugin is enabled, so a
+ * cross-origin client (the mobile app in a browser) can send a secret as a
+ * header instead of in the URL (decided 2026-12-04).
  */
-export const PLUGIN_API_VERSION = '0.3.0' as const;
+export const PLUGIN_API_VERSION = '0.4.0' as const;
 
 /**
  * Mobile renderer contract version. This is the SECOND, mobile-only
