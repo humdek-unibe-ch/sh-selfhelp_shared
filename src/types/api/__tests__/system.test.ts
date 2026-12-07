@@ -118,7 +118,7 @@ describe('system maintenance contracts', () => {
                 plugin_api: '0.1.0',
                 database_migration: 'Version20260608174905',
             },
-            update: { operation_id: 'op-001', status: 'running', progress_percent: 42 },
+            update: { operation_id: 'op-001', status: 'update_running', progress_percent: 42 },
             components: [
                 { name: 'database', status: 'ok', detail: 'reachable' },
                 { name: 'mercure', status: 'not_configured', detail: 'no hub configured' },
@@ -190,7 +190,7 @@ describe('system maintenance contracts', () => {
         const status: IUpdateStatus = {
             instance_id: 'inst-a',
             operation_id: 'op-001',
-            status: 'running',
+            status: 'update_running',
             kind: 'core',
             target_version: '1.5.0',
             target_frontend_version: null,
