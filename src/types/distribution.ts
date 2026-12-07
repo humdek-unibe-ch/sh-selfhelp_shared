@@ -216,6 +216,8 @@ export interface InstanceLock {
         migrationVersion: string;
         pluginApiVersion: string;
         signedPayloadSha256: string;
+        /** Semver range of frontend versions this core lock accepts. Required. */
+        requiredFrontendRange: string;
     };
     services: {
         mysql: LockServiceEntry;
@@ -251,8 +253,8 @@ export interface RegistryIndex {
     scheduler: RegistryReleaseRef[];
     worker: RegistryReleaseRef[];
     plugins: RegistryReleaseRef[];
-    /** Mobile-preview web image release refs (additive; older managers ignore). */
-    mobilePreview?: RegistryReleaseRef[];
+    /** Mobile-preview web image release refs (required; may be an empty array). */
+    mobilePreview: RegistryReleaseRef[];
     advisoriesUrl?: string;
     compatibilityUrl?: string;
     trustedKeysUrl?: string;
@@ -519,12 +521,17 @@ export interface UpdatePreflightResult {
 // Backup manifest + support bundle
 // ---------------------------------------------------------------------------
 
+/** Why a backup exists; mirrors the manager `BackupOrigin` (required on every manifest). */
+export type BackupOrigin = 'manual' | 'scheduled' | 'pre_update' | 'pre_restore';
+
 export interface BackupManifest {
     backupManifestVersion: number;
     backupId: string;
     instanceId: string;
     createdAt: string;
     mode: 'maintenance' | 'online';
+    /** Why the backup was taken; required (no default). */
+    origin: BackupOrigin;
     selfhelpVersion: string;
     migrationVersion: string;
     plugins: InstalledPlugin[];

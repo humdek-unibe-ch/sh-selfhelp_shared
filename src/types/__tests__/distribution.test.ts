@@ -29,8 +29,8 @@ function readExample(name: string): Record<string, unknown> {
 /** Top-level required/optional keys + discriminant for each shared contract. */
 const SPEC: Record<string, { required: string[]; optional?: string[]; kind?: string }> = {
     'registry-index.json': {
-        required: ['schemaVersion', 'requiresManager', 'publishedAt', 'baseUrl', 'publisher', 'core', 'frontend', 'scheduler', 'worker', 'plugins'],
-        optional: ['mobilePreview', 'advisoriesUrl', 'compatibilityUrl', 'trustedKeysUrl'],
+        required: ['schemaVersion', 'requiresManager', 'publishedAt', 'baseUrl', 'publisher', 'core', 'frontend', 'scheduler', 'worker', 'mobilePreview', 'plugins'],
+        optional: ['advisoriesUrl', 'compatibilityUrl', 'trustedKeysUrl'],
     },
     'core-release.json': {
         kind: 'selfhelp-core-release',
@@ -64,7 +64,7 @@ const SPEC: Record<string, { required: string[]; optional?: string[]; kind?: str
         required: ['inventoryVersion', 'serverId', 'manager', 'proxy', 'instances'],
     },
     'backup-manifest.json': {
-        required: ['backupManifestVersion', 'backupId', 'instanceId', 'createdAt', 'mode', 'selfhelpVersion', 'migrationVersion', 'plugins', 'includedAreas', 'files'],
+        required: ['backupManifestVersion', 'backupId', 'instanceId', 'createdAt', 'mode', 'origin', 'selfhelpVersion', 'migrationVersion', 'plugins', 'includedAreas', 'files'],
     },
     'update-preflight.json': {
         required: ['preflightVersion', 'status', 'instanceId', 'currentVersion', 'targetVersion', 'checks', 'options', 'database', 'rollback'],
@@ -103,6 +103,7 @@ describe('distribution contracts compile and are usable', () => {
             frontend: [],
             scheduler: [],
             worker: [],
+            mobilePreview: [],
             plugins: [],
         };
         const core: CoreRelease = {
