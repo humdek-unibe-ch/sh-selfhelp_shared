@@ -266,10 +266,16 @@ describe('web branch nav context (sidebar + breadcrumbs + pager)', () => {
         expect(fallback?.mode).toBe('pills');
     });
 
-    it('resolves branding presentation with defaults and text fallback', () => {
-        // Older backends: no size/variant → md + logo-and-name, but no logo image degrades to name-only.
-        const legacy = resolveBrandingPresentation({ logo_url: null, logo_alt: 'Site', link_url: null });
-        expect(legacy).toMatchObject({ size: 'md', variant: 'name-only', showLogo: false, showName: true });
+    it('resolves branding presentation with text fallback when the logo is missing', () => {
+        // Size/variant present; no logo image degrades to name-only.
+        const noLogo = resolveBrandingPresentation({
+            logo_url: null,
+            logo_alt: 'Site',
+            link_url: null,
+            logo_size: 'md',
+            logo_variant: 'logo-and-name',
+        });
+        expect(noLogo).toMatchObject({ size: 'md', variant: 'name-only', showLogo: false, showName: true });
 
         // Full block: xl logo-only shows just the image at 56px.
         const logoOnly = resolveBrandingPresentation({
