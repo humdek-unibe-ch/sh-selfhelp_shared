@@ -10,6 +10,43 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## v1.37.0
+
+Minor: SelfHelp 1 / legacy cleanup (task `2026-12-04-sh1-leftovers`, Part 3).
+Breaking for consumers that still imported the removed aliases or optional
+legacy fields. Plugin API `0.5.0`.
+
+- **Removed** `IFormResultLegacyFields` and its optional fields
+  (`success`, `redirect_url`, `message`, `field_errors`) from
+  `IFormSubmitData` / `IFormUpdateData` / `IFormDeleteData`. Form results match
+  the JSON schemas only.
+- **Removed** optional `content_ref` / `page_ref` from form submit and update
+  results (they were never in the schemas).
+- **Removed** `IAuthEventsBootstrap.topic` (ACL changes use `changed` + tag
+  `acl` and `X-Acl-Stamp`).
+- **Removed** update statuses `approved` and `running` from
+  `TUpdateOperationStatus`.
+- **Removed** deprecated aliases `resolveSharedStyleForWeb`,
+  `resolveSharedStyleForMobile`, `ICmsAppAssignedPage`, and `STYLE_REGISTRY`
+  (use `toMantineSemanticProps` / `toHeroUiSemanticProps`, `ICmsAppPage`, and
+  `BASE_STYLE_REGISTRY`).
+- **Removed** `meta` from `IContentField` and from the object form of
+  `IBasePageSection.level` (task `2026-12-04-sh1-leftovers`, fix round 1, F1-P3).
+  The host no longer sends a field's `meta`; a translated field value is
+  `{ content }` (plus the optional `type`, `id`, `default`), and `level` is
+  `number | { content: string }`.
+- **Removed** CMS class remaps `mantine-fw` / `mantine-h-full`.
+- **Changed** `INavigationBranding.logo_size` and `logo_variant` to required.
+- **Changed** `IPluginManifestApiRoute` to `permissions` (string array) only;
+  the route `permission` string shorthand is gone.
+- **Changed** `PLUGIN_API_VERSION` `0.4.0` -> `0.5.0`.
+- **Changed** `BackupManifest.origin` is required (`BackupOrigin`); aligned with
+  the manager backup contract (no soft default to `manual`).
+- **Changed** `RegistryIndex.mobilePreview` and
+  `InstanceLock.core.requiredFrontendRange` are required (manager current
+  formats only).
+- Page list `title` remains `string | null` (F460).
+
 ## v1.36.0
 
 Minor: plugin API `0.4.0` (decided 2026-12-04). Additive.
