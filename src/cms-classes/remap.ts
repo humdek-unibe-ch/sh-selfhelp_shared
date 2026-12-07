@@ -122,9 +122,6 @@ export const CLASS_REMAP: readonly IClassRemap[] = [
     { from: 'cursor-not-allowed', to: null, reason: 'no cursor on RN' },
     // select-text behaves slightly differently on RN; keep but as a soft no-op.
     { from: 'select-text', to: null, reason: 'unsupported on RN' },
-    // legacy aliases
-    { from: 'mantine-fw', to: 'w-full' },
-    { from: 'mantine-h-full', to: 'h-full' },
     // standard Tailwind color scale → Mantine hex scale (RN-safe)
     ...buildColorScaleRemaps(),
 ];
