@@ -7,14 +7,18 @@ import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import process from 'node:process';
+import {
+    checkChildFlagParity,
+} from '../style-child-flag-parity.mjs';
 
 /**
  * Regression coverage for the cross-repo schema-parity checker.
  *
  * The script (`scripts/check-schema-parity.mjs`) is the contract-drift safety
  * net: it fails CI when a shared TS type stops covering a required field of the
- * backend JSON schema it mirrors. This test runs the real script as a child
- * process and asserts the binary contract:
+ * backend JSON schema it mirrors, and when a `canHaveChildren: false` registry
+ * style is seeded as allowing children (F539). This test runs the real script
+ * as a child process and asserts the binary contract:
  *   - no DRIFT / ERROR lines and a zero exit (the gate is green), and
  *   - a readable SUMMARY/RESULT footer.
  *
@@ -69,5 +73,112 @@ describe('check-schema-parity script', () => {
         // `topic` is gone from both) and there is no tolerated drift left.
         expect(output).toContain('auth events bootstrap');
         expect(output).not.toContain('known-drift');
+    });
+
+    it('checks style child-flag parity when the backend seed is present', () => {
+        if (output.includes('SKIP: backend style seed not found')) {
+            expect(output).toContain('RESULT: OK');
+            return;
+        }
+        expect(output).toMatch(/OK:\s+style child-flag "link"/);
+        expect(output).toMatch(/OK:\s+style child-flag "radio"/);
+    });
+});
+
+describe('style child-flag parity (F539)', () => {
+    const registry = {
+        link: false,
+        radio: false,
+        grid: true,
+    };
+
+    const cleanStylesSql = [
+        "-- seed",
+        "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
+        "(18, 'link', 8, 'a link', 0),",
+        "(103, 'radio', 14, 'a radio', 0),",
+        "(91, 'grid', 14, 'a grid', 0);",
+    ].join('\n');
+
+    const cleanRelationshipsSql = [
+        "INSERT INTO `rel_styles_allowed_relationships` (`id_parent_style`, `id_child_style`) VALUES",
+        "(91, 92);",
+    ].join('\n');
+
+    it('passes when canHaveChildren:false styles are seeded as leaf styles', () => {
+        const result = checkChildFlagParity(registry, cleanStylesSql, cleanRelationshipsSql);
+        expect(result.drift).toBe(false);
+        expect(result.lines.some((line) => line.startsWith('DRIFT:'))).toBe(false);
+        expect(result.lines.some((line) => /OK:.*style child-flag "link"/.test(line))).toBe(true);
+        expect(result.lines.some((line) => /OK:.*style child-flag "radio"/.test(line))).toBe(true);
+    });
+
+    it('fails and names the style when link is seeded with can_have_children=1', () => {
+        const violatingStylesSql = cleanStylesSql.replace(
+            "(18, 'link', 8, 'a link', 0),",
+            "(18, 'link', 8, 'a link', 1),",
+        );
+        const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('can_have_children=1'),
+        )).toBe(true);
+    });
+
+    it('fails when a leaf registry style has allowed-children rows', () => {
+        const violatingRelationshipsSql = [
+            "INSERT INTO `rel_styles_allowed_relationships` (`id_parent_style`, `id_child_style`) VALUES",
+            "(18, 8),",
+            "(91, 92);",
+        ].join('\n');
+        const result = checkChildFlagParity(registry, cleanStylesSql, violatingRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('allowed children'),
+        )).toBe(true);
+    });
+
+    it('fails and names link when the violating styles row is last (ends with );)', () => {
+        const violatingStylesSql = [
+            "-- seed",
+            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
+            "(103, 'radio', 14, 'a radio', 0),",
+            "(91, 'grid', 14, 'a grid', 0),",
+            "(18, 'link', 8, 'a link', 1);",
+        ].join('\n');
+        const result = checkChildFlagParity(registry, violatingStylesSql, cleanRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('can_have_children=1'),
+        )).toBe(true);
+    });
+
+    it('fails when the violating allowed-children row for link is last', () => {
+        const violatingRelationshipsSql = [
+            "INSERT INTO `rel_styles_allowed_relationships` (`id_parent_style`, `id_child_style`) VALUES",
+            "(91, 92),",
+            "(18, 8);",
+        ].join('\n');
+        const result = checkChildFlagParity(registry, cleanStylesSql, violatingRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('DRIFT:') && line.includes('"link"') && line.includes('allowed children'),
+        )).toBe(true);
+    });
+
+    it('fails when a styles seed line starts with ( but does not parse', () => {
+        const malformedStylesSql = [
+            "-- seed",
+            "INSERT INTO `styles` (`id`, `name`, `id_style_groups`, `description`, `can_have_children`) VALUES",
+            "(18, 'link', 8, 'a link', 0),",
+            "(103, 'radio', 14, 'a radio', 0),",
+            "(not-a-row);",
+            "(91, 'grid', 14, 'a grid', 0);",
+        ].join('\n');
+        const result = checkChildFlagParity(registry, malformedStylesSql, cleanRelationshipsSql);
+        expect(result.drift).toBe(true);
+        expect(result.lines.some((line) =>
+            line.startsWith('ERROR:') && line.includes('unparsable row') && line.includes('(not-a-row);'),
+        )).toBe(true);
     });
 });
