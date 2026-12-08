@@ -3,7 +3,7 @@
 Audience: Maintainers of the shared package.
 Status: active.
 Applies to: `@selfhelp/shared`.
-Last verified: 2026-11-13.
+Last verified: 2026-12-07.
 Source of truth: `package.json` scripts, `vitest.config.ts`, and `scripts/check-schema-parity.mjs`.
 
 ## Commands
@@ -13,7 +13,7 @@ Source of truth: `package.json` scripts, `vitest.config.ts`, and `scripts/check-
 | `npm test` | Run the Vitest suite (`vitest run --passWithNoTests`). |
 | `npm run test:changed` | Run only tests affected by changed files. |
 | `npm run test:coverage` | Run the suite with the blocking coverage gate. |
-| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror parity check). |
+| `npm run check:schemas` | Run `scripts/check-schema-parity.mjs` (TS-mirror + style child-flag parity). |
 | `npm run test:release` | Full gate: `headers:check`, `typecheck`, `check:schemas`, `test:coverage`, `build`. |
 
 ## Coverage gate (blocking)
@@ -38,3 +38,11 @@ Every helper in the `include` list is imported by a test in this repo. When you 
 ## Schema parity
 
 `scripts/check-schema-parity.mjs` keeps the TypeScript mirror aligned with the backend JSON schemas. It runs as part of `test:release` and is the parity check referenced by the backend plugin lock-file documentation.
+
+It also checks style child-flag parity (F539) against the sibling backend checkout:
+
+- For every `BASE_STYLE_REGISTRY` style with `canHaveChildren: false` that appears in `db/seed/styles.sql`, the seed must set `can_have_children = 0` and list no rows for that style in `db/seed/rel_styles_allowed_relationships.sql`.
+- A violation prints a `DRIFT:` line that names the style and exits non-zero.
+- A seed row the check cannot read (a line that starts with `(` but does not match the INSERT row shape, including the last row that ends in `);`) prints an `ERROR:` line and fails the check; it never passes on input it skipped.
+- Seed style names still written in pre-kebab camelCase are compared after the same rename map as backend migration `Version20260618120000`.
+- Registry styles that are not in the seed file (added by later migrations) are `SKIP`, not drift. Seed styles absent from the registry are drift. Plugin styles live outside `BASE_STYLE_REGISTRY` and are not checked.

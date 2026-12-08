@@ -10,6 +10,14 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
+## Unreleased
+
+- **Added** style child-flag parity to `npm run check:schemas` (F539): every
+  `BASE_STYLE_REGISTRY` style with `canHaveChildren: false` that appears in the
+  backend seed must have `can_have_children = 0` and no allowed-children rows.
+  The check reads every seed row (including the last line ending in `);`) and
+  fails on an unparsable row instead of skipping it.
+
 ## v1.37.0
 
 Minor: SelfHelp 1 / legacy cleanup (task `2026-12-04-sh1-leftovers`, Part 3).
