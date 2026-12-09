@@ -98,7 +98,7 @@ export interface IPluginManifestSecurity {
     externalHosts?: IPluginManifestExternalHost[];
     /**
      * Request headers of the plugin's own routes that a cross-origin client
-     * sends (plugin API 0.4.0). The host adds them to its CORS allow-list
+     * sends (plugin API >= 0.4.0). The host adds them to its CORS allow-list
      * while the plugin is enabled. `X-` and letters, digits and dashes; never
      * a core header (`X-Client-Type`, `X-Page-Version`, ...) or a forwarding
      * header (`X-Forwarded-*`, `X-Real-IP`).
@@ -245,8 +245,11 @@ export interface IPluginManifestApiRoute {
     /** HTTP path under `/cms-api/v1/plugins/{pluginId}/...`. */
     path: string;
     methods: ('GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE')[];
-    /** Permission key required. */
-    permission?: string;
+    /**
+     * Required permissions, looked up by `key` in this manifest's
+     * `permissions`. At least one entry, unless `public` is true.
+     */
+    permissions?: string[];
     /**
      * When true, the route is open without a permission check (stored as
      * `api_routes.is_public`). A plugin route needs at least one permission

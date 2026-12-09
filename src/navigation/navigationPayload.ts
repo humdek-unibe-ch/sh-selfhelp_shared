@@ -112,15 +112,14 @@ export type TNavigationBrandingVariant = 'logo-and-name' | 'logo-only' | 'name-o
  * Global branding block shared by the web header and the mobile drawer:
  * `logo_url` = public path of the logo asset (null = text fallback),
  * `logo_alt` = accessible alt / brand text, `link_url` = logo click target
- * (null = home), `logo_size` + `logo_variant` = presentation options
- * (default `md` / `logo-and-name` when omitted by older backends).
+ * (null = home), `logo_size` + `logo_variant` = presentation options.
  */
 export interface INavigationBranding {
     logo_url: string | null;
     logo_alt: string | null;
     link_url: string | null;
-    logo_size?: TNavigationBrandingSize;
-    logo_variant?: TNavigationBrandingVariant;
+    logo_size: TNavigationBrandingSize;
+    logo_variant: TNavigationBrandingVariant;
 }
 
 /** Logo pixel heights per brand size step (shared by web header + mobile drawer). */
@@ -132,9 +131,9 @@ export const NAVIGATION_BRANDING_LOGO_HEIGHTS: Record<TNavigationBrandingSize, n
 };
 
 /**
- * Resolve the branding presentation with cross-platform defaults: older
- * backends omit `logo_size` / `logo_variant`, and a missing logo image
- * degrades `logo-and-name` / `logo-only` to the text fallback.
+ * Resolve the branding presentation. A missing branding block falls back to
+ * text-only `md`; a missing logo image degrades `logo-and-name` / `logo-only`
+ * to the text fallback.
  */
 export function resolveBrandingPresentation(branding?: INavigationBranding | null): {
     size: TNavigationBrandingSize;

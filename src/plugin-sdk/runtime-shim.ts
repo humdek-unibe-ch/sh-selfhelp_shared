@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  * without help, and the host explicitly does NOT want each plugin to
  * bundle its own copy of those packages — a duplicate React breaks
  * hooks, a duplicate `@tanstack/react-query` shadows the host's
- * `QueryClient`, a duplicate `STYLE_REGISTRY` desynchronises the
+ * `QueryClient`, a duplicate `BASE_STYLE_REGISTRY` desynchronises the
  * style dispatcher.
  *
  * Resolution strategy is a single contract shared across:

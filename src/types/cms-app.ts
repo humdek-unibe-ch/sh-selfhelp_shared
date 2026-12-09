@@ -42,9 +42,6 @@ export interface ICmsAppPage {
     cms_app_role: TCmsAppRole | null;
 }
 
-/** @deprecated Prefer {@link ICmsAppPage} — kept for existing imports. */
-export type ICmsAppAssignedPage = ICmsAppPage;
-
 /** List/summary row for GET /admin/cms-apps. */
 export interface ICmsAppSummary {
     id: number;

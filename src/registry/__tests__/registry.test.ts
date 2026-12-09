@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
     BASE_STYLE_REGISTRY,
     FORM_SECTION_STYLE_NAMES,
-    STYLE_REGISTRY,
     extendStyleRegistry,
     getMergedStyleRegistry,
     getPluginStyleRegistry,
@@ -55,8 +54,9 @@ describe('shared style registry', () => {
             }
         });
 
-        it('exposes STYLE_REGISTRY as the same closed core map', () => {
-            expect(STYLE_REGISTRY).toBe(BASE_STYLE_REGISTRY);
+        it('exposes BASE_STYLE_REGISTRY as the closed core map', () => {
+            expect(Object.keys(BASE_STYLE_REGISTRY).length).toBeGreaterThan(0);
+            expect(getMergedStyleRegistry()).toMatchObject(BASE_STYLE_REGISTRY);
         });
 
         it('keeps every core entry shape stable for renderer consumers', () => {

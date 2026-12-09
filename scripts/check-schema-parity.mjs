@@ -20,6 +20,9 @@ SPDX-License-Identifier: MPL-2.0
  *      the previous raw token scan missed).
  *   2. Presence — every required field name of the mapped schema object
  *      must appear as a live token in the comment-stripped TS source.
+ *   3. Style child-flag parity (F539) — every `BASE_STYLE_REGISTRY` style with
+ *      `canHaveChildren: false` that appears in `db/seed/styles.sql` must have
+ *      `can_have_children = 0` and no `rel_styles_allowed_relationships` rows.
  *
  * What this check DELIBERATELY does NOT do (documented limitation): it is
  * a NAME/presence-level guard, not a full TS<->JSON-schema bridge. It does
@@ -59,12 +62,21 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+    checkChildFlagParity,
+    parseBaseStyleRegistry,
+} from './style-child-flag-parity.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(__dirname, '..');
 const BACKEND_ROOT = path.resolve(SHARED_ROOT, '..', 'sh-selfhelp_backend');
 const BACKEND_PLUGIN_SCHEMA_DIR = path.join(BACKEND_ROOT, 'docs', 'plugins');
 const BACKEND_API_SCHEMA_DIR = path.join(BACKEND_ROOT, 'config', 'schemas', 'api', 'v1');
+const BACKEND_STYLES_SEED = path.join(BACKEND_ROOT, 'db', 'seed', 'styles.sql');
+const BACKEND_STYLE_RELATIONSHIPS_SEED = path.join(
+    BACKEND_ROOT, 'db', 'seed', 'rel_styles_allowed_relationships.sql',
+);
+const SHARED_STYLE_REGISTRY = path.join(SHARED_ROOT, 'src', 'registry', 'styles.registry.ts');
 
 /**
  * Plugin SDK schemas: the TS mirror must contain every top-level required
@@ -109,7 +121,8 @@ const RESPONSE_SCHEMA_MAPPING = [
     },
     {
         // Mercure subscriber bootstrap (live sync, C4). IAuthEventsBootstrap
-        // mirrors the data object, including syncTopics.
+        // mirrors the data object, including syncTopics (the legacy `topic`
+        // field is gone from the schema and the type).
         schemaFile: 'responses/auth/events.json',
         sourceFile: 'src/sync/types.ts',
         label: 'auth events bootstrap (IAuthEventsBootstrap / syncTopics)',
@@ -133,10 +146,9 @@ const RESPONSE_SCHEMA_MAPPING = [
     },
 
     {
-        // RESOLVED DRIFT (was knownDrift): IFormSubmitData now mirrors the real
-        // FormController contract {record_id, section_id, page_id, submitted_at,
-        // user_authenticated}. The legacy success/message/redirect_url fields
-        // are retained as deprecated optionals for migrating consumers.
+        // IFormSubmitData mirrors the real FormController contract {record_id,
+        // section_id, page_id, submitted_at, user_authenticated, version}. The
+        // legacy success/message/redirect_url fields are gone (one shape per contract).
         schemaFile: 'responses/frontend/form_submitted.json',
         sourceFile: 'src/types/api/forms.ts',
         label: 'form submit data',
@@ -751,16 +763,44 @@ async function checkRequestSchemas() {
     }
 }
 
+/**
+ * F539: registry canHaveChildren:false ↔ seed can_have_children=0 and no
+ * allowed-children rows. Plugin styles are outside BASE_STYLE_REGISTRY and are
+ * not checked here.
+ */
+async function checkStyleChildFlags() {
+    if (!existsSync(BACKEND_STYLES_SEED) || !existsSync(BACKEND_STYLE_RELATIONSHIPS_SEED)) {
+        log(`SKIP: backend style seed not found at ${BACKEND_STYLES_SEED} (sibling backend checkout required).`);
+        return;
+    }
+    if (!existsSync(SHARED_STYLE_REGISTRY)) {
+        log(`ERROR: style registry missing: ${SHARED_STYLE_REGISTRY}`);
+        drift = true;
+        return;
+    }
+    const registry = parseBaseStyleRegistry(await readFile(SHARED_STYLE_REGISTRY, 'utf8'));
+    const stylesSql = await readFile(BACKEND_STYLES_SEED, 'utf8');
+    const relationshipsSql = await readFile(BACKEND_STYLE_RELATIONSHIPS_SEED, 'utf8');
+    const result = checkChildFlagParity(registry, stylesSql, relationshipsSql);
+    for (const line of result.lines) {
+        log(line);
+    }
+    if (result.drift) {
+        drift = true;
+    }
+}
+
 await checkPluginSchemas();
 await checkResponseSchemas();
 await checkRequestSchemas();
+await checkStyleChildFlags();
 
 const count = (prefix) => lines.filter((l) => l.startsWith(prefix)).length;
 const total = PLUGIN_SCHEMA_MAPPING.length + RESPONSE_SCHEMA_MAPPING.length + REQUEST_SCHEMA_MAPPING.length;
 log('');
 log(
     `SUMMARY: ${count('OK:')} OK, ${count('DRIFT:')} DRIFT, ${count('ERROR:')} ERROR, `
-    + `${count('WARN')} WARN, ${count('SKIP')} SKIP across ${total} contracts.`,
+    + `${count('WARN')} WARN, ${count('SKIP')} SKIP across ${total} contracts (+ style child-flag).`,
 );
 log(
     drift

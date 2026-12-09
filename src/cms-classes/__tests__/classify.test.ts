@@ -21,10 +21,6 @@ describe('classifyClass (css_mobile classifier)', () => {
         expect(classifyClass('w-[120px]')).toEqual({ kind: 'allow', className: 'w-[120px]' });
     });
 
-    it('remaps legacy aliases before the allow-list check', () => {
-        expect(classifyClass('mantine-fw')).toMatchObject({ kind: 'remap', from: 'mantine-fw', to: 'w-full' });
-    });
-
     it('drops classes remapped to null (no mobile equivalent)', () => {
         expect(classifyClass('cursor-pointer').kind).toBe('drop');
         expect(classifyClass('hover:underline').kind).toBe('drop');
@@ -58,13 +54,13 @@ describe('classifyClassString', () => {
     it('returns only allowed/remapped classes and warns on drops + remaps', () => {
         const warnings: TClassDecision[] = [];
         const out = classifyClassString(
-            'flex mt-md mantine-fw cursor-pointer grid-cols-7 w-[120px]',
+            'flex mt-md cursor-pointer grid-cols-7 w-[120px]',
             (d) => warnings.push(d),
         );
 
-        expect(out).toEqual(['flex', 'mt-md', 'w-full', 'w-[120px]']);
-        // cursor-pointer (drop) + grid-cols-7 (drop) + mantine-fw (remap) = 3 warnings.
-        expect(warnings).toHaveLength(3);
+        expect(out).toEqual(['flex', 'mt-md', 'w-[120px]']);
+        // cursor-pointer (drop) + grid-cols-7 (drop) = 2 warnings.
+        expect(warnings).toHaveLength(2);
     });
 
     it('returns an empty array for null/undefined/empty input', () => {

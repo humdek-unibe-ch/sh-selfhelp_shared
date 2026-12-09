@@ -14,12 +14,11 @@ import type { TStyle } from './unknown';
 
 /**
  * One translatable / typed field as returned by the backend. The backend
- * stores `{ content, meta?, type?, id?, default? }` per field; we keep
+ * stores `{ content, type?, id?, default? }` per field; we keep
  * the same shape so the renderer can simply read `field.content`.
  */
 export interface IContentField<T> {
     content: T;
-    meta?: string;
     type?: string;
     id?: string;
     default?: string;

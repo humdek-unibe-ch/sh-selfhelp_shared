@@ -165,32 +165,10 @@ export type TFormWriteRefusalReason =
     | 'action_not_available';
 
 /**
- * Legacy/aspirational form-result fields.
- *
- * @deprecated The current backend `form_submitted` / `form_updated` responses
- * do NOT include these. `FormController` returns only the structured fields on
- * {@link IFormSubmitData} / {@link IFormUpdateData}, and both JSON schemas
- * declare `additionalProperties: false`. Frontend code that reads
- * `data.success` / `data.message` (e.g. `useFormSubmission.ts`) is reading
- * values the backend never sends. Kept OPTIONAL so consumers keep compiling
- * during migration; drop them once no consumer references them.
- */
-export interface IFormResultLegacyFields {
-    /** @deprecated Not returned by the current backend form endpoints. */
-    success?: boolean;
-    /** @deprecated Not returned by the current backend form endpoints. */
-    redirect_url?: string;
-    /** @deprecated Not returned by the current backend form endpoints. */
-    message?: string;
-    /** @deprecated Not returned by the current backend form endpoints. */
-    field_errors?: Record<string, string>;
-}
-
-/**
  * Data returned by a successful POST form submit. Mirrors the backend contract
  * `config/schemas/api/v1/responses/frontend/form_submitted.json`.
  */
-export interface IFormSubmitData extends IFormResultLegacyFields {
+export interface IFormSubmitData {
     record_id: number;
     section_id: number;
     page_id: number;
@@ -198,13 +176,6 @@ export interface IFormSubmitData extends IFormResultLegacyFields {
     user_authenticated: boolean;
     /** The record's version after the submit (1 for a new record). */
     version: number;
-    /**
-     * Content the write was based on (`page:<id>@v<n>|draft` or
-     * `res:<type>:<id>@v<n>`). Null when unknown.
-     */
-    content_ref?: string | null;
-    /** Page version at submit (C15). Null when unknown. */
-    page_ref?: string | null;
 }
 
 /**
@@ -212,20 +183,13 @@ export interface IFormSubmitData extends IFormResultLegacyFields {
  * `config/schemas/api/v1/responses/frontend/form_updated.json` (note: the
  * update response carries `updated_at`, not `submitted_at`/`user_authenticated`).
  */
-export interface IFormUpdateData extends IFormResultLegacyFields {
+export interface IFormUpdateData {
     record_id: number;
     section_id: number;
     page_id: number;
     updated_at: string;
     /** The record's version after the update. */
     version: number;
-    /**
-     * Content the write was based on (`page:<id>@v<n>|draft` or
-     * `res:<type>:<id>@v<n>`). Null when unknown.
-     */
-    content_ref?: string | null;
-    /** Page version at submit (C15). Null when unknown. */
-    page_ref?: string | null;
 }
 
 /**
@@ -233,7 +197,7 @@ export interface IFormUpdateData extends IFormResultLegacyFields {
  * `config/schemas/api/v1/responses/frontend/form_deleted.json`. The delete is
  * soft: the record's history is kept.
  */
-export interface IFormDeleteData extends IFormResultLegacyFields {
+export interface IFormDeleteData {
     record_id: number;
     section_id?: number;
     page_id?: number;

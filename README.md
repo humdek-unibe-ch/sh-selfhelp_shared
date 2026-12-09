@@ -32,7 +32,7 @@ For local development against sibling repositories you can use a file dependency
 import { ENDPOINTS, replaceCalcedValues, resolveAssetUrl, resolveOptions } from '@selfhelp/shared';
 import type { IPageContent, IUserDataResponse } from '@selfhelp/shared';
 
-import { STYLE_REGISTRY } from '@selfhelp/shared/registry';
+import { BASE_STYLE_REGISTRY } from '@selfhelp/shared/registry';
 import { THEME_TOKENS } from '@selfhelp/shared/theme';
 import tailwindPreset from '@selfhelp/shared/tailwind';
 ```

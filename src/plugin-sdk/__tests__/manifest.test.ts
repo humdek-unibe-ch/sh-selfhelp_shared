@@ -17,14 +17,25 @@ describe('IPluginManifestApiRoute', () => {
         expectTypeOf(route.public).toEqualTypeOf<boolean | undefined>();
     });
 
-    it('keeps permission-only routes valid without public', () => {
+    it('keeps permissions-only routes valid without public', () => {
+        const route: IPluginManifestApiRoute = {
+            name: 'surveyjs_admin_list',
+            path: '/cms-api/v1/plugins/sh2-shp-survey-js/surveys',
+            methods: ['GET'],
+            permissions: ['surveyjs.surveys.manage'],
+        };
+        expect(route.permissions).toEqual(['surveyjs.surveys.manage']);
+        expect(route.public).toBeUndefined();
+    });
+
+    it('refuses the removed route permission string at the type level (P3-A2)', () => {
+        // @ts-expect-error route shorthand `permission` was removed in plugin API 0.5.0
         const route: IPluginManifestApiRoute = {
             name: 'surveyjs_admin_list',
             path: '/cms-api/v1/plugins/sh2-shp-survey-js/surveys',
             methods: ['GET'],
             permission: 'surveyjs.surveys.manage',
         };
-        expect(route.permission).toBe('surveyjs.surveys.manage');
-        expect(route.public).toBeUndefined();
+        expect(route.name).toBe('surveyjs_admin_list');
     });
 });

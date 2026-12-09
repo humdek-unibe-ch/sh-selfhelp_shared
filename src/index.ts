@@ -11,7 +11,7 @@ SPDX-License-Identifier: MPL-2.0
  *   - `@selfhelp/shared/tailwind`
  *
  * The default export aggregates everything so consumers can do:
- *   import { STYLE_REGISTRY, replaceCalcedValues, ENDPOINTS } from '@selfhelp/shared';
+ *   import { BASE_STYLE_REGISTRY, replaceCalcedValues, ENDPOINTS } from '@selfhelp/shared';
  */
 
 export * from './types';
