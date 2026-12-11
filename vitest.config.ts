@@ -45,6 +45,8 @@ export default defineConfig({
                 'src/api/rateLimit.ts',
                 'src/api/formListErrors.ts',
                 'src/content/formListState.ts',
+                'src/content/optionLabels.ts',
+                'src/texts/**/*.ts',
                 'src/sync/**/*.ts',
             ],
             exclude: ['**/__tests__/**', '**/index.ts'],
