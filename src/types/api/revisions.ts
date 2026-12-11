@@ -38,7 +38,13 @@ export type TRevisionHistoryKind =
     | 'page_access'
     | 'membership'
     | 'action'
-    | 'navigation_item';
+    | 'navigation_item'
+    /** The order and structure of one menu (`GET /admin/navigation/menus/{menu_key}/history`). */
+    | 'navigation_menu'
+    /** The navigation settings, logo alt included (`GET /admin/navigation/settings/history`). */
+    | 'navigation_settings'
+    /** The global values (`GET /admin/texts/global/history`). */
+    | 'global_values';
 
 /** Operations a record revision may name (C2 + C12). */
 export type TDataRevisionOperation =
