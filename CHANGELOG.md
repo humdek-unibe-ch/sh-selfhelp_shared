@@ -10,13 +10,65 @@ All notable changes to `@selfhelp/shared` will be documented in this file.
 This project follows semantic versioning.
 
 
-## Unreleased
+## v1.38.0
 
+Minor: one text store for every translated text (task `2026-12-04-text-store`). Breaking for consumers that read the
+removed style fields or `option_labels`. Plugin API `0.6.0`.
+
+- **Added** the system text catalogue: `SYSTEM_TEXT_DEFAULTS` (the English `web.*` and `mobile.*` texts), the key types
+  `TSystemTextKey`, `TWebSystemTextKey`, `TMobileSystemTextKey` in `src/texts/systemTexts.generated.ts`, generated from
+  the backend `docs/reference/system-texts.json` by `npm run generate:texts`; `npm run check:schemas` fails when the copy
+  is stale. `resolveSystemText(texts, key, params?)` picks the server text, else the default, else the key, and fills
+  `{{name}}` placeholders.
+- **Added** the text API types (`src/types/api/texts.ts`): `GET /texts/{audience}` (`ISystemTextsResponse`,
+  `ENDPOINTS.TEXTS(audience)`), the System texts admin answer and save (`ISystemTextAdminEntry`, `TSystemTextSource`,
+  `ISystemTextsSaveRequest`), the global values (`IGlobalTextsResponse`, `IGlobalTextsSaveRequest`) and the text rows of a
+  menu item, the logo alt and an asset alt (`INavigationItemTranslation`, `INavigationSettingsTranslation`,
+  `IAssetTranslation`).
+- **Added** bundle 3.0 types (`src/types/api/bundles.ts`): `TBundleFormat`, `IBundleEnvelope`, `TBundleTexts`,
+  `IBundleProblem`, `IBundleImportRefusal`, `IBundleFormatRefusal`, the section, asset and action bundles and the asset
+  and action import answers.
+- **Added** `IApiMeta.message_key` (the catalogue key of a keyed `message`); `error` is a stable code that is never shown,
+  `message` the text to show.
+- **Added** the sync tag `texts` (system texts changed) to `TSyncTag` and `SYNC_TAG_PATTERN`.
+- **Added** `ILanguage.isDefault`: the server marks the CMS default language (D261).
+- **Changed** `TTranslationKind` to the backend kinds: `action`, `asset`, `global`, `navigation_item`,
+  `navigation_settings`, `page`, `record`, `resource`, `section`, `system`; `TRevisionHistoryKind` adds
+  `navigation_menu`, `navigation_settings`, `global_values`.
+- **Changed** the style types to the fields the backend links (F415): added `IStyleMark` (slider marks, the server fills
+  `label`) and the linked fields the types lacked (among them `locked_after_submit`, `input` `label`/`size`/`radius`,
+  `tabs` `orientation`/`radius`, `form-log` `data_table`); removed fields no style links (`fields_map_labels`,
+  `image_selector`, `markdown_editor`, `is_inline`, `items`, `has_crossfade`, `id_prefix`, carousel `sources`, `legend`,
+  `line_clamp` of `entry-list`, the `web_chip_*` values, `web_color_input_swatches`, the three `web_color_picker_*`
+  button fields, `web_timeline_line_variant`, `placeholder` of `rich-text-editor`, `min`/`max` of `textarea`).
+  `entry-table.field_labels` holds the column headers in the visitor's language.
+- **Added** plugin API `0.6.0`: manifest `texts[]` (`IPluginManifestText`), `settings[].translatable` and `audience`,
+  and `IPluginApi.text(key, params?)` (the plugin's system text in the visitor's language).
+- **Added** the optional `IMobileHostServices.text(key, params?)`, the mobile counterpart of `IPluginApi.text`: the app
+  answers from its loaded system texts (`GET /texts/mobile`); the plugin passes its full key `<pluginId>.<key>` and
+  feature-detects it (decided by the user on 2026-12-10, task `2026-12-04-text-store` part 6).
+- **Added** `src/texts/`: `encodeTextKeySegment`, `decodeTextKeySegment`, `textItemKey`, `parseTextItemKey`,
+  `textKeyFits` and `MAX_TEXT_KEY_BYTES`, the text key encoder of the backend `TextKey`. Its test runs the cases of the
+  backend file `tests/fixtures/text-store/key-encoding.json`, the file the PHP test reads.
+- **Changed** the option helpers of `src/content/optionLabels.ts` to the new catalogue: an item is `{ value, label? }`
+  (the server fills `label` in the visitor's language), `resolveOptions(catalog)` draws the label or the code,
+  `resolveOptionLabel(code, catalog)` and `resolveOptionValueLabels(value, catalog)` take the catalogue.
+- **Removed** `option_labels` from the select, radio, combobox and segmented-control style types, and
+  `parseOptionLabels`, `resolveOptionCodesLabels`, `IOptionLabelMap` and the legacy `text` label of an item.
+- **Removed** `LANGUAGE_INDEPENDENT_ID`, `LANGUAGE_INDEPENDENT_LOCALE` and `isLanguageIndependent`: there is no language
+  `all` any more; languages start at id 1. `formRecordPrefill` reads a row without `id_languages` as the cells that have
+  no language.
+- **Changed** `IPageField`: `display` is `translatable`, a property field carries its `value`.
+- **Added** the Translations kind `section` (`TTranslationKind`), `page_id` and `context_page_ids` on `ITranslationEntry`
+  and `context_page_id` on `ITranslationSaveEntry`: a section text is one unit however many pages show it, listed under
+  the lowest page the caller may read, and a save names the page it goes through.
 - **Added** style child-flag parity to `npm run check:schemas` (F539): every
   `BASE_STYLE_REGISTRY` style with `canHaveChildren: false` that appears in the
   backend seed must have `can_have_children = 0` and no allowed-children rows.
   The check reads every seed row (including the last line ending in `);`) and
   fails on an unparsable row instead of skipping it.
+- **Fixed** `NAVIGATION_BUNDLE_VERSION` is `3.0`, the version the core exports; the web Navigation import refused every
+  current menu bundle.
 
 ## v1.37.0
 
@@ -1657,7 +1709,7 @@ fields, so this is a type-only change (pre-stable: shipped as a minor).
   `menu`, `menu-item`, `bottom-sheet`, `skeleton`, `skeleton-group`, `spinner`,
   `toast`, `tag-group`, `tag`, `input-group`, `input-otp`, `search-field`,
   `fab-button`, `biometric-login-button`) from `BASE_STYLE_REGISTRY`, the
-  `TStyle` union, and the type files (deleted `src/types/styles/catalog.ts`).
+  `TStyle` union, and the type files (deleted the `catalog.ts` type file).
   Added the 8 established styles that were missing from the registry/union:
   `no-access`, `missing`, `not-found`, `version`, `ref-container`,
   `data-container`, `show-user-input`, `timeline-item`. The applications may
