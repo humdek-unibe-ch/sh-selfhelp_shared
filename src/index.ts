@@ -25,4 +25,5 @@ export * from './assets';
 export * from './content';
 export * from './navigation';
 export * from './sync';
+export * from './texts';
 export * from './utils';
