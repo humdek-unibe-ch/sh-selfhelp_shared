@@ -52,6 +52,7 @@ export type {
     IPluginManifestJobConfigProperty,
     IPluginManifestCacheCategory,
     IPluginManifestSetting,
+    IPluginManifestText,
     IPluginManifestRateLimit,
     IPluginManifestJsonLogicOperation,
     IPluginManifestRecurringJob,

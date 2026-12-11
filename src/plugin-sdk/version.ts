@@ -40,8 +40,14 @@ SPDX-License-Identifier: MPL-2.0
  * use `permissions` (array) only; `compatibility.selfhelp` and top-level
  * `pluginApiVersion` only (no `compatibility.core` / `compatibility.pluginApi`
  * or route `permission` string); `archive` is required where the schema says so.
+ *
+ * `0.6.0` (task `2026-12-04-text-store`): manifest `texts[]` (the plugin's system
+ * texts) and `settings[].translatable` / `audience`; `IPluginApi.text(key, params)`
+ * on web and mobile; on the backend `PluginTextServiceInterface` and
+ * `ServiceException` with a code (an error answer carries a stable code in
+ * `error` and the text to show in `message`).
  */
-export const PLUGIN_API_VERSION = '0.5.0' as const;
+export const PLUGIN_API_VERSION = '0.6.0' as const;
 
 /**
  * Mobile renderer contract version. This is the SECOND, mobile-only

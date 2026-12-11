@@ -393,6 +393,11 @@ export interface IPluginApi {
         get(): Promise<IPluginSettingsView>;
     };
     /**
+     * This plugin's system text in the visitor's language: the host prefixes `<pluginId>.`; an unknown key returns the
+     * key. `params` fill the `{{name}}` placeholders.
+     */
+    text(key: string, params?: Readonly<Record<string, string | number>>): string;
+    /**
      * Logger that respects the host's debug config. Avoid `console.log`
      * in plugin code; route everything through this.
      */
