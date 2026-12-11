@@ -3,13 +3,14 @@ SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 SPDX-License-Identifier: MPL-2.0
 */
 /**
- * `selfhelp/navigation-bundle` v2.0 — the only supported navigation bundle
+ * `selfhelp/navigation-bundle` v3.0 — the only supported navigation bundle
  * schema. Bundles are an authoring/transfer format: optional keys mean "not
  * set" (unlike the strict runtime payload where every key is present).
  *
- * v2.0 replaces v1.0 entirely: menu `config` is gone (footer layout is a
- * preset), items carry `layer`, and translations use `aria_label` (the legacy
- * `n` key is not accepted). Imports reject any other version.
+ * v3.0 is the bundle envelope of the text store (`format`, `version`,
+ * `exported_at`, `core_version`; texts per locale), the only version the core
+ * exports and imports (`BundleEnvelope::VERSION`). Imports reject any other
+ * version.
  */
 import type {
     TNavigationHeaderLayer,
@@ -18,7 +19,7 @@ import type {
 } from './navigationPayload';
 
 export const NAVIGATION_BUNDLE_FORMAT = 'selfhelp/navigation-bundle';
-export const NAVIGATION_BUNDLE_VERSION = '2.0';
+export const NAVIGATION_BUNDLE_VERSION = '3.0';
 
 export interface INavigationBundleItemTranslation {
     locale: string;
