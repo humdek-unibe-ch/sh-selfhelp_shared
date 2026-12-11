@@ -69,6 +69,8 @@ removed style fields or `option_labels`. Plugin API `0.6.0`.
   fails on an unparsable row instead of skipping it.
 - **Fixed** `NAVIGATION_BUNDLE_VERSION` is `3.0`, the version the core exports; the web Navigation import refused every
   current menu bundle.
+- **Added** `override_hash`, `content_hash`, `seen_hash`, `ITextChangedEntry`, `ITextChangedErrorData` and the history
+  kind `system_texts` (task `2026-12-11-text-store-history`).
 
 ## v1.37.0
 

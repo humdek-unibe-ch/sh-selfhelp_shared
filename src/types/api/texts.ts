@@ -39,6 +39,8 @@ export interface ISystemTextValue {
     source: TSystemTextSource;
     /** The admin's text in that language; null when there is none ("reset" removes it). */
     override: string | null;
+    /** sha256 (hex) of `override`; "" when there is none. Sent back as `seen_hash`. */
+    override_hash: string;
 }
 
 /** One system text of the catalogue with its value in every real language (`GET /admin/texts/system`). */
@@ -66,6 +68,8 @@ export interface ISystemTextsSaveEntry {
     key: string;
     language_id: number;
     content: string | null;
+    /** sha256 of the stored value the person saw (override_hash / content_hash); "" when there was none. */
+    seen_hash: string;
 }
 
 /** Body of `PUT /admin/texts/system` (1 to 500 entries, written together). */
@@ -78,6 +82,8 @@ export interface IGlobalTextValue {
     language_id: number;
     locale: string;
     content: string;
+    /** sha256 (hex) of `content`. Sent back as `seen_hash`. */
+    content_hash: string;
 }
 
 /** One global value (`{{globals.<key>}}`) with its texts, sorted by language id. */
@@ -97,11 +103,24 @@ export interface IGlobalTextsSaveEntry {
     key: string;
     language_id: number;
     content: string | null;
+    /** sha256 of the stored value the person saw (override_hash / content_hash); "" when there was none. */
+    seen_hash: string;
 }
 
 /** Body of `PUT /admin/texts/global` (1 to 500 entries, written as one revision; texts not named stay). */
 export interface IGlobalTextsSaveRequest {
     entries: IGlobalTextsSaveEntry[];
+}
+
+/** One text that changed since the screen read it (409 `text_changed`). */
+export interface ITextChangedEntry {
+    key: string;
+    language_id: number;
+}
+
+/** `data` of the 409 `text_changed` answer of `PUT /admin/texts/system` and `PUT /admin/texts/global`. */
+export interface ITextChangedErrorData {
+    entries: ITextChangedEntry[];
 }
 
 /**

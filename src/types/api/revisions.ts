@@ -44,7 +44,9 @@ export type TRevisionHistoryKind =
     /** The navigation settings, logo alt included (`GET /admin/navigation/settings/history`). */
     | 'navigation_settings'
     /** The global values (`GET /admin/texts/global/history`). */
-    | 'global_values';
+    | 'global_values'
+    /** The overrides of the system texts (`GET /admin/texts/system/history`). */
+    | 'system_texts';
 
 /** Operations a record revision may name (C2 + C12). */
 export type TDataRevisionOperation =
