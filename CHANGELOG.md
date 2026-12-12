@@ -32,6 +32,7 @@ removed style fields or `option_labels`. Plugin API `0.6.0`.
   `message` the text to show.
 - **Added** the sync tag `texts` (system texts changed) to `TSyncTag` and `SYNC_TAG_PATTERN`.
 - **Added** `ILanguage.isDefault`: the server marks the CMS default language (D261).
+- **Added** `ILanguage.deleted_at` (task `2026-12-11-database-fixes`).
 - **Changed** `TTranslationKind` to the backend kinds: `action`, `asset`, `global`, `navigation_item`,
   `navigation_settings`, `page`, `record`, `resource`, `section`, `system`; `TRevisionHistoryKind` adds
   `navigation_menu`, `navigation_settings`, `global_values`.
